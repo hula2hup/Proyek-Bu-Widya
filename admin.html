@@ -6291,16 +6291,23 @@
         <div class="card" style="padding:0;overflow:hidden;border-radius:20px;margin-bottom:18px;">
           <div class="bim-viewer-wrap" id="bimViewerWrap" style="height: 540px; position: relative;">
             <canvas id="bimThreeCanvas" style="width: 100%; height: 100%; display: none;"></canvas>
-            <div id="forgeViewerDiv" style="width: 100%; height: 100%; position: relative; display: block;">
-              <iframe id="bimAutodeskIframe"
-                      class="bim-embed-frame"
-                      src="backend/proxy_viewer.php?url=https%3A%2F%2Fautode.sk%2F4yBQZAy"
-                      style="width: 100%; height: 100%; border: 0; display: block; background: #0d1117;"
-                      allow="accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; xr-spatial-tracking"
-                      allowfullscreen="true"
-                      webkitallowfullscreen="true"
-                      mozallowfullscreen="true"></iframe>
+            <div id="forgeViewerDiv" style="width: 100%; height: 100%; position: relative; display: flex; align-items: center; justify-content: center; background: radial-gradient(circle at center, #1e293b 0%, #0d1117 100%); padding: 20px;">
+            <div style="background: rgba(15, 23, 42, 0.94); border: 1px solid rgba(59, 130, 246, 0.45); border-radius: 18px; padding: 26px 30px; max-width: 540px; text-align: center; box-shadow: 0 20px 50px rgba(0,0,0,0.6); backdrop-filter: blur(10px);">
+              <div style="width: 56px; height: 56px; border-radius: 14px; background: rgba(37,99,235,0.18); border: 1px solid rgba(59,130,246,0.5); display: flex; align-items: center; justify-content: center; font-size: 28px; margin: 0 auto 14px;">🏗️</div>
+              <h3 id="autodeskCardTitle" style="color: #60a5fa; margin: 0 0 8px; font-size: 16px; font-weight: 700;">Overpass Lingkar Pekanbaru (STA 200+780)</h3>
+              <p style="color: #94a3b8; font-size: 12.5px; line-height: 1.6; margin: 0 0 20px;">
+                Model resmi Autodesk Platform Services (APS) siap dieksplorasi secara lengkap: rotasi 3D (orbit), isolasi komponen elemen, inspeksi kategori & properti Revit, explode model, penampang potongan (section analysis), dan walk navigation.
+              </p>
+              <div style="display: flex; gap: 10px; justify-content: center; flex-wrap: wrap;">
+                <button type="button" onclick="openAutodeskExternal()" style="background: linear-gradient(135deg, #2563eb, #1d4ed8); color: #fff; border: 0; padding: 11px 20px; border-radius: 10px; font-weight: 700; font-size: 13px; cursor: pointer; box-shadow: 0 4px 16px rgba(37,99,235,0.45); display: inline-flex; align-items: center; gap: 8px;">
+                  <span>🚀 Buka Autodesk Viewer Resmi (Full 3D)</span>
+                </button>
+                <button type="button" onclick="switchViewerMode('three')" style="background: rgba(255,255,255,0.08); color: #cbd5e1; border: 1px solid rgba(255,255,255,0.2); padding: 11px 18px; border-radius: 10px; font-weight: 600; font-size: 13px; cursor: pointer;">
+                  <span>🧊 Lihat 3D Three.js di Halaman Ini</span>
+                </button>
+              </div>
             </div>
+          </div>
             <div class="bim-viewer-badge" id="bimViewerBadge">Model: <b id="bimTargetLabel">Overpass Lingkar Pekanbaru (STA 200+780)</b></div>
             <div class="bim-viewer-toolbar">
               <button onclick="bimResetCamera()" id="btnBimReset" title="Reset Tampilan / Muat Ulang">⟳ Reset</button>
