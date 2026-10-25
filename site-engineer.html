@@ -2535,8 +2535,9 @@
           </div>
         </div>
         <div class="card" style="padding:0;overflow:hidden;border-radius:20px;margin-bottom:18px;">
-          <div class="bim-viewer-wrap" id="bimViewerWrap" style="height: 540px; position: relative;">
-            <canvas id="bimThreeCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+          <div class="bim-viewer-wrap" id="bimViewerWrap" style="height: 600px; position: relative;">
+            <iframe id="bimAutodeskIframe" src="https://gmail7392773.autodesk360.com/shares/public/SH90d2dQT28d5b602811a54f430b0d01ee41?mode=embed" width="100%" height="100%" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" frameborder="0" style="width: 100%; height: 100%; border: 0; display: block; background: #000;"></iframe>
+            <canvas id="bimThreeCanvas" style="width: 100%; height: 100%; display: none;"></canvas>
             <div class="bim-viewer-badge" id="bimViewerBadge">Model: <b id="bimTargetLabel">Overpass Lingkar Pekanbaru (STA 200+780)</b></div>
             <div class="bim-viewer-toolbar">
               <button onclick="bimResetCamera()" id="btnBimReset" title="Reset Tampilan Kamera">⟳ Reset</button>
@@ -8072,35 +8073,57 @@
 
       function switchViewerMode(mode) {
         currentViewerMode = mode;
-        if (mode === 'three' || mode === 'underpass') {
-          activeModelKey = 'underpass';
-        } else {
-          activeModelKey = 'overpass';
-        }
-
         const btnAps = document.getElementById('btnModeAps');
         const btnThree = document.getElementById('btnModeThree');
         const chip = document.getElementById('apsStatusChip');
         const badge = document.getElementById('bimTargetLabel');
         const selector = document.getElementById('bimModelSelect');
         const canvas = document.getElementById('bimThreeCanvas');
-        const forgeDiv = document.getElementById('forgeViewerDiv');
-        const model = bimModels[activeModelKey];
+        const iframe = document.getElementById('bimAutodeskIframe');
+        const infoPanel = document.getElementById('bimObjInfoPanel');
+        const toolbar = document.querySelector('.bim-viewer-toolbar');
 
-        if (canvas) canvas.style.display = 'block';
-        if (forgeDiv) forgeDiv.style.display = 'none';
+        if (mode === 'three' || mode === 'underpass') {
+          activeModelKey = 'underpass';
+          if (btnAps) btnAps.classList.remove('active');
+          if (btnThree) btnThree.classList.add('active');
+          if (selector && selector.value !== 'underpass') selector.value = 'underpass';
 
-        if (btnAps) btnAps.classList.toggle('active', activeModelKey === 'overpass');
-        if (btnThree) btnThree.classList.toggle('active', activeModelKey === 'underpass');
-        if (selector && selector.value !== activeModelKey) selector.value = activeModelKey;
+          if (iframe) iframe.style.display = 'none';
+          if (canvas) canvas.style.display = 'block';
+          if (infoPanel) infoPanel.style.display = 'block';
+          if (toolbar) toolbar.style.display = 'flex';
 
-        if (chip) {
-          chip.textContent = model.chipText;
-          chip.className = 'aps-status-chip on';
+          if (chip) {
+            chip.textContent = 'Three.js 3D Aktif';
+            chip.className = 'aps-status-chip on';
+          }
+          if (badge) { badge.style.display = 'block'; badge.textContent = 'Underpass Betung-Jambi Seksi 4 (STA 161+650)'; }
+
+          loadBimModelMesh('underpass');
+        } else {
+          activeModelKey = 'overpass';
+          if (btnAps) btnAps.classList.add('active');
+          if (btnThree) btnThree.classList.remove('active');
+          if (selector && selector.value !== 'overpass') selector.value = 'overpass';
+
+          if (canvas) canvas.style.display = 'none';
+          if (infoPanel) infoPanel.style.display = 'none';
+          if (toolbar) toolbar.style.display = 'none';
+          if (iframe) {
+            iframe.style.display = 'block';
+            const embedSrc = 'https://gmail7392773.autodesk360.com/shares/public/SH90d2dQT28d5b602811a54f430b0d01ee41?mode=embed';
+            if (!iframe.src || iframe.src.indexOf('SH90d2dQT28d5b602811a54f430b0d01ee41') === -1) {
+              iframe.src = embedSrc;
+            }
+          }
+
+          if (chip) {
+            chip.textContent = 'Autodesk BIM Aktif';
+            chip.className = 'aps-status-chip on';
+          }
+          if (badge) { badge.style.display = 'none'; }
         }
-        if (badge) badge.textContent = model.name;
-
-        loadBimModelMesh(activeModelKey);
       }
 
       function changeBimModel(modelKey) {
