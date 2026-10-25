@@ -1817,9 +1817,9 @@
               <button id="btnModeAps" class="mode-btn active" onclick="switchViewerMode('aps')" title="Tampilkan Autodesk BIM">🏗️ Autodesk BIM</button>
               <button id="btnModeThree" class="mode-btn" onclick="switchViewerMode('three')" title="Tampilkan Three.js 3D">🧊 Three.js</button>
             </div>
-            <select id="bimModelSelect" onchange="changeBimModel(this.value)" class="mode-btn" style="background:#fff;color:#0f172a;cursor:pointer;padding:7px 11px;font-size:12px;font-weight:600;border:1px solid #cbd5e1;border-radius:8px;">
-              <option value="overpass">Overpass Lingkar Pekanbaru (STA 200+780)</option>
-              <option value="underpass">Underpass Betung-Jambi Seksi 4 (STA 161+650)</option>
+                        <select id="bimModelSelect" onchange="changeBimModel(this.value)" class="mode-btn" style="background:#fff;color:#0f172a;cursor:pointer;padding:7px 11px;font-size:12px;font-weight:600;border:1px solid #cbd5e1;border-radius:8px;">
+              <option value="underpass">Jembatan Underpass Proyek Betung Jambi Seksi 4 STA 161+650</option>
+              <option value="overpass">Overpass Proyek Lingkar Pekanbaru STA 200+780</option>
             </select>
             <span class="aps-status-chip on" id="apsStatusChip">Autodesk Viewer Aktif</span>
           </div>
@@ -5703,337 +5703,27 @@ function closeCrDetail() {
       // [ 🏗️ Autodesk BIM ] -> Overpass Lingkar Pekanbaru (https://autode.sk/4yBQZAy)
       // [ 🧊 Three.js ]     -> Underpass Betung-Jambi Seksi 4 (https://autode.sk/47G5Yym)
       // ══════════════════════════════════════════
-      const bimModels = {
-        overpass: {
-          key: 'overpass',
-          mode: 'aps',
-          name: 'Overpass Lingkar Pekanbaru (STA 200+780)',
-          shortUrl: 'https://autode.sk/4yBQZAy',
-          defaultWbs: '7.2.6 Pekerjaan Struktur Jembatan Overpass',
-          chipText: 'Autodesk BIM Aktif',
-          cameraPos: [13, 9, 16],
-          target: [0, 2.5, 0],
-          parts: [
-            { id: 'BIM-OP-01', name: 'Pier P1 (Kolom Pier Beton Bertulang)', wbs: '7.2.6.1', geo: () => new THREE.CylinderGeometry(0.55, 0.65, 3.4, 20), pos: [-2.8, 1.7, 0] },
-            { id: 'BIM-OP-02', name: 'Pier P2 (Kolom Pier Beton Bertulang)', wbs: '7.2.6.1', geo: () => new THREE.CylinderGeometry(0.55, 0.65, 3.4, 20), pos: [2.8, 1.7, 0] },
-            { id: 'BIM-OP-03', name: 'Pier Head P1 (Balok Kepala Pier Cap)', wbs: '7.2.6.2', geo: () => new THREE.BoxGeometry(1.8, 0.6, 3.6), pos: [-2.8, 3.6, 0] },
-            { id: 'BIM-OP-04', name: 'Pier Head P2 (Balok Kepala Pier Cap)', wbs: '7.2.6.2', geo: () => new THREE.BoxGeometry(1.8, 0.6, 3.6), pos: [2.8, 3.6, 0] },
-            { id: 'BIM-OP-05', name: 'Girder PCI G1 (Gelagar Pracetak Luar Kiri)', wbs: '7.2.6.3', geo: () => new THREE.BoxGeometry(12.2, 0.7, 0.45), pos: [0, 4.25, -1.3] },
-            { id: 'BIM-OP-06', name: 'Girder PCI G2 (Gelagar Pracetak Tengah Kiri)', wbs: '7.2.6.3', geo: () => new THREE.BoxGeometry(12.2, 0.7, 0.45), pos: [0, 4.25, -0.45] },
-            { id: 'BIM-OP-07', name: 'Girder PCI G3 (Gelagar Pracetak Tengah Kanan)', wbs: '7.2.6.3', geo: () => new THREE.BoxGeometry(12.2, 0.7, 0.45), pos: [0, 4.25, 0.45] },
-            { id: 'BIM-OP-08', name: 'Girder PCI G4 (Gelagar Pracetak Luar Kanan)', wbs: '7.2.6.3', geo: () => new THREE.BoxGeometry(12.2, 0.7, 0.45), pos: [0, 4.25, 1.3] },
-            { id: 'BIM-OP-09', name: 'Abutment A1 (Kepala Jembatan Barat & Wingwall)', wbs: '7.2.6.4', geo: () => new THREE.BoxGeometry(2.2, 2.7, 4.8), pos: [-7.2, 1.35, 0] },
-            { id: 'BIM-OP-10', name: 'Abutment A2 (Kepala Jembatan Timur & Wingwall)', wbs: '7.2.6.4', geo: () => new THREE.BoxGeometry(2.2, 2.7, 4.8), pos: [7.2, 1.35, 0] },
-            { id: 'BIM-OP-11', name: 'Deck Slab (Pelat Lantai Jembatan Beton)', wbs: '7.2.6.5', geo: () => new THREE.BoxGeometry(12.8, 0.35, 4.8), pos: [0, 4.75, 0] },
-            { id: 'BIM-OP-12', name: 'Parapet Pengaman Sisi Kiri (Barrier Beton)', wbs: '7.2.6.6', geo: () => new THREE.BoxGeometry(12.8, 0.55, 0.25), pos: [0, 5.2, -2.25] },
-            { id: 'BIM-OP-13', name: 'Parapet Pengaman Sisi Kanan (Barrier Beton)', wbs: '7.2.6.6', geo: () => new THREE.BoxGeometry(12.8, 0.55, 0.25), pos: [0, 5.2, 2.25] },
-            { id: 'BIM-OP-14', name: 'Elastomeric Bearing Pads (Bantalan Karet)', wbs: '7.2.6.7', geo: () => new THREE.BoxGeometry(0.5, 0.18, 0.5), pos: [-2.8, 3.85, 0] },
-            { id: 'BIM-OP-15', name: 'Lapisan Aspal AC-WC (Permukaan Jalan)', wbs: '6.1.2.2', geo: () => new THREE.BoxGeometry(12.6, 0.08, 4.2), pos: [0, 4.95, 0] }
-          ]
-        },
+            const bimModels = {
         underpass: {
           key: 'underpass',
-          mode: 'three',
-          name: 'Underpass Betung-Jambi Seksi 4 (STA 161+650)',
+          name: 'JEMBATAN UNDERPASS PROYEK BETUNG JAMBI SEKSI 4 STA 161+650',
+          embedUrl: 'https://gmail7392773.autodesk360.com/shares/public/SH90d2dQT28d5b602811a54f430b0d01ee41?mode=embed',
           shortUrl: 'https://autode.sk/47G5Yym',
           defaultWbs: '3.2.6 Galian Struktur & Box Underpass',
-          chipText: 'Three.js 3D Aktif',
-          cameraPos: [13, 9, 15],
-          target: [0, 2, 0],
-          parts: [
-            { id: 'BIM-UP-01', name: 'Base Slab Underpass (Fondasi Pelat Bawah)', wbs: '3.2.6.1', geo: () => new THREE.BoxGeometry(12.0, 0.5, 8.2), pos: [0, 0.25, 0] },
-            { id: 'BIM-UP-02', name: 'Dinding Samping Kiri Box Culvert', wbs: '3.2.6.2', geo: () => new THREE.BoxGeometry(12.0, 3.2, 0.5), pos: [0, 2.1, -3.85] },
-            { id: 'BIM-UP-03', name: 'Dinding Tengah Pemisah Lajur Box', wbs: '3.2.6.2', geo: () => new THREE.BoxGeometry(12.0, 3.2, 0.5), pos: [0, 2.1, 0] },
-            { id: 'BIM-UP-04', name: 'Dinding Samping Kanan Box Culvert', wbs: '3.2.6.2', geo: () => new THREE.BoxGeometry(12.0, 3.2, 0.5), pos: [0, 2.1, 3.85] },
-            { id: 'BIM-UP-05', name: 'Top Slab Underpass (Pelat Atas Box Underpass)', wbs: '3.2.6.3', geo: () => new THREE.BoxGeometry(12.0, 0.5, 8.2), pos: [0, 3.95, 0] },
-            { id: 'BIM-UP-06', name: 'Wingwall Inlet Sisi Kiri (Dinding Sayap)', wbs: '3.2.6.4', geo: () => new THREE.BoxGeometry(3.0, 3.0, 0.4), pos: [-7.2, 2.0, -4.5], rot: [0, 0.35, 0] },
-            { id: 'BIM-UP-07', name: 'Wingwall Inlet Sisi Kanan (Dinding Sayap)', wbs: '3.2.6.4', geo: () => new THREE.BoxGeometry(3.0, 3.0, 0.4), pos: [-7.2, 2.0, 4.5], rot: [0, -0.35, 0] },
-            { id: 'BIM-UP-08', name: 'Wingwall Outlet Sisi Kiri (Dinding Sayap)', wbs: '3.2.6.4', geo: () => new THREE.BoxGeometry(3.0, 3.0, 0.4), pos: [7.2, 2.0, -4.5], rot: [0, -0.35, 0] },
-            { id: 'BIM-UP-09', name: 'Wingwall Outlet Sisi Kanan (Dinding Sayap)', wbs: '3.2.6.4', geo: () => new THREE.BoxGeometry(3.0, 3.0, 0.4), pos: [7.2, 2.0, 4.5], rot: [0, 0.35, 0] },
-            { id: 'BIM-UP-10', name: 'Rigid Pavement Jalur 1 (Perkerasan Beton Kaku)', wbs: '6.1.1.1', geo: () => new THREE.BoxGeometry(12.0, 0.2, 3.2), pos: [0, 0.6, -1.9] },
-            { id: 'BIM-UP-11', name: 'Rigid Pavement Jalur 2 (Perkerasan Beton Kaku)', wbs: '6.1.1.1', geo: () => new THREE.BoxGeometry(12.0, 0.2, 3.2), pos: [0, 0.6, 1.9] },
-            { id: 'BIM-UP-12', name: 'Saluran U-Ditch Drainase Samping Underpass', wbs: '2.1.3.1', geo: () => new THREE.BoxGeometry(12.0, 0.3, 0.4), pos: [0, 0.55, -4.2] },
-            { id: 'BIM-UP-13', name: 'Parapet Pengaman Atas Box Underpass', wbs: '7.2.6.6', geo: () => new THREE.BoxGeometry(12.0, 0.6, 0.3), pos: [0, 4.5, -3.9] },
-            { id: 'BIM-UP-14', name: 'Waterproofing & Proteksi Struktur Bawah Tanah', wbs: '3.2.6.5', geo: () => new THREE.BoxGeometry(12.2, 0.1, 8.4), pos: [0, 4.25, 0] }
-          ]
+          chipText: 'Autodesk BIM Aktif'
+        },
+        overpass: {
+          key: 'overpass',
+          name: 'OVERPASS PROYEK LINGKAR PEKANBARU STA 200+780',
+          embedUrl: 'https://gmail7392773.autodesk360.com/shares/public/SH90d2dQT28d5b60281112bb669730c22549?mode=embed',
+          shortUrl: 'https://autode.sk/4yBQZAy',
+          defaultWbs: '7.2.6 Pekerjaan Struktur Jembatan Overpass',
+          chipText: 'Three.js Viewer Aktif'
         }
       };
 
-      const bimStatusColors = { Normal: 0x22c55e, Affected: 0xf59e0b, Change: 0x3b82f6, Clash: 0xef4444 };
-      let bimState = { ready: false, scene: null, camera: null, renderer: null, meshes: [], wireframe: false, selected: null };
       let currentViewerMode = 'aps';
-      let activeModelKey = 'overpass';
-
-      function bimStatusForObject(id) {
-        const matches = (typeof crData !== 'undefined' && Array.isArray(crData))
-          ? crData.filter(c => c.bimObjectId === id || (c.bimObjectId && id && (c.bimObjectId.includes(id) || id.includes(c.bimObjectId))))
-          : [];
-        if (!matches.length) return 'Normal';
-        if (matches.some(c => (c.status || '').toUpperCase() === 'PENDING' && (c.risikoScore || c.risk || 0) >= 8)) return 'Clash';
-        if (matches.some(c => (c.status || '').toUpperCase() === 'PENDING')) return 'Affected';
-        if (matches.some(c => (c.status || '').toUpperCase() === 'APPROVED')) return 'Change';
-        return 'Normal';
-      }
-
-      function bimRefreshStatusColors() {
-        (bimState.meshes || []).forEach(mesh => {
-          const status = bimStatusForObject(mesh.userData.bimId);
-          mesh.userData.status = status;
-          mesh.userData.origColor = bimStatusColors[status] || 0x64748b;
-          if (mesh !== bimState.selected) mesh.material.color.setHex(mesh.userData.origColor);
-        });
-      }
-
-      function bimViewerInit() {
-        const canvas = document.getElementById('bimThreeCanvas');
-        const wrap = document.getElementById('bimViewerWrap');
-        if (!canvas || !wrap || typeof THREE === 'undefined') return;
-
-        if (bimState.ready) {
-          bimResizeViewer();
-          return;
-        }
-
-        const W = wrap.clientWidth || 600, H = wrap.clientHeight || 540;
-
-        const scene = new THREE.Scene();
-        scene.background = new THREE.Color(0x0d1117);
-        scene.fog = new THREE.Fog(0x0d1117, 30, 95);
-
-        const camera = new THREE.PerspectiveCamera(50, W / H, 0.1, 300);
-        camera.position.set(13, 9, 16);
-        camera.lookAt(0, 2.5, 0);
-
-        const renderer = new THREE.WebGLRenderer({ canvas, antialias: true });
-        renderer.setSize(W, H);
-        renderer.setPixelRatio(Math.min(window.devicePixelRatio, 2));
-
-        scene.add(new THREE.AmbientLight(0xffffff, 0.6));
-        const dirLight = new THREE.DirectionalLight(0xffffff, 1.15);
-        dirLight.position.set(15, 25, 12);
-        scene.add(dirLight);
-        scene.add(new THREE.PointLight(0x60a5fa, 0.85, 45, 2));
-        scene.add(new THREE.GridHelper(32, 32, 0x1e293b, 0x1e293b));
-
-        const raycaster = new THREE.Raycaster();
-        const mouse = new THREE.Vector2();
-        let prevMouse = { x: 0, y: 0 };
-        let dragMoved = false;
-        let suppressClickUntil = 0;
-
-        canvas.addEventListener('pointerdown', e => {
-          prevMouse = { x: e.clientX, y: e.clientY };
-          dragMoved = false;
-        });
-        canvas.addEventListener('pointermove', e => {
-          if (e.buttons !== 1) return;
-          const dx = e.clientX - prevMouse.x;
-          const dy = e.clientY - prevMouse.y;
-          if (Math.abs(dx) + Math.abs(dy) > 1) dragMoved = true;
-          const curTarget = bimModels[activeModelKey]?.target ? new THREE.Vector3(...bimModels[activeModelKey].target) : new THREE.Vector3(0, 2, 0);
-          const offset = camera.position.clone().sub(curTarget);
-          const orbit = new THREE.Spherical().setFromVector3(offset);
-          orbit.theta -= dx * 0.005;
-          orbit.phi = THREE.MathUtils.clamp(orbit.phi + THREE.MathUtils.clamp(dy, -40, 40) * 0.005, 0.12, Math.PI - 0.12);
-          camera.position.copy(curTarget).add(new THREE.Vector3().setFromSpherical(orbit));
-          prevMouse = { x: e.clientX, y: e.clientY };
-        });
-        canvas.addEventListener('pointerup', () => {
-          if (dragMoved) suppressClickUntil = performance.now() + 200;
-          dragMoved = false;
-        });
-        canvas.style.touchAction = 'none';
-        canvas.addEventListener('wheel', e => {
-          const curTarget = bimModels[activeModelKey]?.target ? new THREE.Vector3(...bimModels[activeModelKey].target) : new THREE.Vector3(0, 2, 0);
-          const offset = camera.position.clone().sub(curTarget);
-          const orbit = new THREE.Spherical().setFromVector3(offset);
-          orbit.radius = THREE.MathUtils.clamp(orbit.radius * (1 + e.deltaY * 0.001), 6, 45);
-          camera.position.copy(curTarget).add(new THREE.Vector3().setFromSpherical(orbit));
-          e.preventDefault();
-        }, { passive: false });
-
-        canvas.addEventListener('click', e => {
-          if (performance.now() < suppressClickUntil) return;
-          const rect = canvas.getBoundingClientRect();
-          mouse.x = ((e.clientX - rect.left) / rect.width) * 2 - 1;
-          mouse.y = -((e.clientY - rect.top) / rect.height) * 2 + 1;
-          raycaster.setFromCamera(mouse, camera);
-          const hits = raycaster.intersectObjects(bimState.meshes);
-          if (bimState.selected) {
-            bimState.selected.material.color.setHex(bimState.selected.userData.origColor);
-            bimState.selected.material.emissive.setHex(0x000000);
-          }
-          if (hits.length) {
-            const mesh = hits[0].object;
-            bimState.selected = mesh;
-            mesh.material.color.setHex(0xfde68a);
-            mesh.material.emissive.setHex(0x443300);
-            bimSelectObject(mesh.userData);
-          } else {
-            bimState.selected = null;
-          }
-        });
-
-        function animate() {
-          requestAnimationFrame(animate);
-          const curTarget = bimModels[activeModelKey]?.target ? new THREE.Vector3(...bimModels[activeModelKey].target) : new THREE.Vector3(0, 2, 0);
-          camera.lookAt(curTarget);
-          renderer.render(scene, camera);
-        }
-        animate();
-
-        window.addEventListener('resize', bimResizeViewer);
-
-        bimState = { ready: true, scene, camera, renderer, meshes: [], wireframe: false, selected: null };
-      }
-
-      function bimResizeViewer() {
-        const wrap = document.getElementById('bimViewerWrap');
-        if (!wrap || !bimState.renderer || !bimState.camera) return;
-        const W = wrap.clientWidth || 600, H = wrap.clientHeight || 540;
-        bimState.camera.aspect = W / H;
-        bimState.camera.updateProjectionMatrix();
-        bimState.renderer.setSize(W, H);
-      }
-
-      function loadBimModelMesh(modelKey) {
-        if (!bimModels[modelKey]) return;
-        bimViewerInit();
-        if (!bimState.scene) return;
-
-        // Clear existing meshes
-        (bimState.meshes || []).forEach(m => {
-          bimState.scene.remove(m);
-          if (m.geometry) m.geometry.dispose();
-          if (m.material) m.material.dispose();
-        });
-        bimState.meshes = [];
-        bimState.selected = null;
-
-        const model = bimModels[modelKey];
-        model.parts.forEach(part => {
-          const status = bimStatusForObject(part.id);
-          const color = bimStatusColors[status] || 0x64748b;
-          const mat = new THREE.MeshPhongMaterial({
-            color,
-            transparent: true,
-            opacity: 0.92,
-            shininess: 60,
-            wireframe: !!bimState.wireframe
-          });
-          const mesh = new THREE.Mesh(part.geo(), mat);
-          mesh.position.set(...part.pos);
-          if (part.rot) mesh.rotation.set(...part.rot);
-          mesh.userData = { bimId: part.id, name: part.name, wbs: part.wbs, status, origColor: color, modelKey };
-          bimState.scene.add(mesh);
-          bimState.meshes.push(mesh);
-        });
-
-        if (model.cameraPos && bimState.camera) {
-          bimState.camera.position.set(...model.cameraPos);
-          if (model.target) bimState.camera.lookAt(new THREE.Vector3(...model.target));
-        }
-
-        // Auto select first component as initial highlight
-        if (bimState.meshes.length) {
-          const first = bimState.meshes[0];
-          bimSelectObject(first.userData);
-        }
-      }
-
-      function bimSelectObject(data) {
-        const idElem = document.getElementById('bimOiId');
-        const wbsElem = document.getElementById('bimOiWbs');
-        const typeElem = document.getElementById('bimOiType');
-        const statusElem = document.getElementById('bimOiStatus');
-        const targetLabel = document.getElementById('bimTargetLabel');
-        const crCell = document.getElementById('bimOiCr');
-        const btnOpenCr = document.getElementById('btnOpenChangeFromObj');
-
-        if (idElem) idElem.textContent = data.bimId || '—';
-        if (wbsElem) wbsElem.textContent = data.wbs || '—';
-        if (typeElem) typeElem.textContent = data.name || '—';
-        if (statusElem) statusElem.textContent = data.status || 'Normal';
-        if (targetLabel) targetLabel.textContent = `${data.bimId} • ${data.name}`;
-
-        const crList = (typeof crData !== 'undefined' && Array.isArray(crData)) ? crData : [];
-        const related = crList.filter(c => c.bimObjectId === data.bimId || (c.bimObjectId && data.bimId && (c.bimObjectId.includes(data.bimId) || data.bimId.includes(c.bimObjectId))));
-        const currentModel = bimModels[activeModelKey] || bimModels.overpass;
-
-        if (crCell) {
-          if (related.length) {
-            crCell.innerHTML = related.map(c => `<a href="#" onclick="event.preventDefault(); bimGoToCr('${c.changeId || c.id}')" style="color:#60a5fa;text-decoration:underline;">${c.changeId || c.id}</a>`).join(', ');
-          } else {
-            crCell.innerHTML = `<a href="${currentModel.shortUrl}" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">${currentModel.shortUrl} ↗</a>`;
-          }
-        }
-
-        if (btnOpenCr) {
-          btnOpenCr.disabled = false;
-        }
-      }
-
-      function bimResetCamera() {
-        const model = bimModels[activeModelKey] || bimModels.overpass;
-        if (bimState.camera && model.cameraPos) {
-          bimState.camera.position.set(...model.cameraPos);
-          if (model.target) bimState.camera.lookAt(new THREE.Vector3(...model.target));
-        }
-      }
-
-      function bimToggleWireframe() {
-        if (!bimState.meshes) return;
-        bimState.wireframe = !bimState.wireframe;
-        bimState.meshes.forEach(m => { m.material.wireframe = bimState.wireframe; });
-      }
-
-      function bimHighlightAffected() {
-        if (!bimState.meshes) return;
-        bimState.meshes.forEach(m => {
-          if (['Affected', 'Change', 'Clash'].includes(m.userData.status)) {
-            m.material.emissive.setHex(0x442200);
-            setTimeout(() => { if (m !== bimState.selected) m.material.emissive.setHex(0x000000); }, 1500);
-          }
-        });
-      }
-
-      function bimGoToCr(crId) {
-        const pmMenu = document.querySelector(".menu-item[onclick*=\"project-manager\"]") || document.querySelector(".menu-item[onclick*=\"change-request\"]");
-        if (pmMenu && typeof switchMenu === 'function') switchMenu('project-manager', pmMenu);
-        if (typeof openCrDetail === 'function') setTimeout(() => openCrDetail(crId), 150);
-      }
-
-      function bimFocusObjectById(bimId) {
-        if (!bimId) return;
-        bimViewerInit();
-        const mesh = (bimState.meshes || []).find(m => m.userData.bimId === bimId);
-        if (bimState.selected) {
-          bimState.selected.material.color.setHex(bimState.selected.userData.origColor);
-          bimState.selected.material.emissive.setHex(0x000000);
-        }
-        if (mesh) {
-          bimState.selected = mesh;
-          mesh.material.color.setHex(0xfde68a);
-          mesh.material.emissive.setHex(0x443300);
-          bimSelectObject(mesh.userData);
-        } else {
-          const target = document.getElementById('bimTargetLabel');
-          if (target) target.textContent = bimId;
-          const idElem = document.getElementById('bimOiId');
-          if (idElem) idElem.textContent = bimId;
-        }
-      }
-
-      function bimGoToViewer(bimId) {
-        if (typeof showSection === 'function') {
-          const btn = (typeof getNavButton === 'function') ? getNavButton('bim') : null;
-          showSection('bim', btn);
-        } else if (typeof switchMenu === 'function') {
-          const menu = document.querySelector(".menu-item[onclick*=\"wbs-mapping\"]");
-          switchMenu('wbs-mapping', menu);
-        }
-        setTimeout(() => bimFocusObjectById(bimId), 150);
-      }
+      let activeModelKey = 'underpass';
 
       function switchViewerMode(mode) {
         currentViewerMode = mode;
@@ -6042,42 +5732,43 @@ function closeCrDetail() {
         const chip = document.getElementById('apsStatusChip');
         const badge = document.getElementById('bimTargetLabel');
         const selector = document.getElementById('bimModelSelect');
-        const canvas = document.getElementById('bimThreeCanvas');
         const iframe = document.getElementById('bimAutodeskIframe');
         const infoPanel = document.getElementById('bimObjInfoPanel');
         const toolbar = document.querySelector('.bim-viewer-toolbar');
 
-        if (mode === 'three' || mode === 'underpass') {
-          activeModelKey = 'underpass';
+        if (mode === 'three' || mode === 'overpass') {
+          activeModelKey = 'overpass';
           if (btnAps) btnAps.classList.remove('active');
           if (btnThree) btnThree.classList.add('active');
-          if (selector && selector.value !== 'underpass') selector.value = 'underpass';
-
-          if (iframe) iframe.style.display = 'none';
-          if (canvas) canvas.style.display = 'block';
-          if (infoPanel) infoPanel.style.display = 'block';
-          if (toolbar) toolbar.style.display = 'flex';
-
-          if (chip) {
-            chip.textContent = 'Three.js 3D Aktif';
-            chip.className = 'aps-status-chip on';
-          }
-          if (badge) { badge.style.display = 'block'; badge.textContent = 'Underpass Betung-Jambi Seksi 4 (STA 161+650)'; }
-
-          loadBimModelMesh('underpass');
-        } else {
-          activeModelKey = 'overpass';
-          if (btnAps) btnAps.classList.add('active');
-          if (btnThree) btnThree.classList.remove('active');
           if (selector && selector.value !== 'overpass') selector.value = 'overpass';
 
-          if (canvas) canvas.style.display = 'none';
-          if (infoPanel) infoPanel.style.display = 'none';
-          if (toolbar) toolbar.style.display = 'none';
           if (iframe) {
             iframe.style.display = 'block';
-            const embedSrc = 'https://gmail7392773.autodesk360.com/shares/public/SH90d2dQT28d5b602811a54f430b0d01ee41?mode=embed';
-            if (!iframe.src || iframe.src.indexOf('SH90d2dQT28d5b602811a54f430b0d01ee41') === -1) {
+            const embedSrc = bimModels.overpass.embedUrl;
+            if (iframe.src !== embedSrc && iframe.src.indexOf('SH90d2dQT28d5b60281112bb669730c22549') === -1) {
+              iframe.src = embedSrc;
+            }
+          }
+
+          if (chip) {
+            chip.textContent = 'Three.js Viewer Aktif';
+            chip.className = 'aps-status-chip on';
+          }
+          if (badge) {
+            badge.style.display = 'none';
+          }
+          if (infoPanel) infoPanel.style.display = 'none';
+          if (toolbar) toolbar.style.display = 'none';
+        } else {
+          activeModelKey = 'underpass';
+          if (btnAps) btnAps.classList.add('active');
+          if (btnThree) btnThree.classList.remove('active');
+          if (selector && selector.value !== 'underpass') selector.value = 'underpass';
+
+          if (iframe) {
+            iframe.style.display = 'block';
+            const embedSrc = bimModels.underpass.embedUrl;
+            if (iframe.src !== embedSrc && iframe.src.indexOf('SH90d2dQT28d5b602811a54f430b0d01ee41') === -1) {
               iframe.src = embedSrc;
             }
           }
@@ -6086,12 +5777,16 @@ function closeCrDetail() {
             chip.textContent = 'Autodesk BIM Aktif';
             chip.className = 'aps-status-chip on';
           }
-          if (badge) { badge.style.display = 'none'; }
+          if (badge) {
+            badge.style.display = 'none';
+          }
+          if (infoPanel) infoPanel.style.display = 'none';
+          if (toolbar) toolbar.style.display = 'none';
         }
       }
 
       function changeBimModel(modelKey) {
-        if (modelKey === 'underpass') {
+        if (modelKey === 'overpass') {
           switchViewerMode('three');
         } else {
           switchViewerMode('aps');
@@ -6099,8 +5794,8 @@ function closeCrDetail() {
       }
 
       function openAutodeskExternal() {
-        const model = bimModels[activeModelKey] || bimModels.overpass;
-        window.open(model.shortUrl, '_blank', 'noopener,noreferrer');
+        const model = bimModels[activeModelKey] || bimModels.underpass;
+        window.open(model.embedUrl, '_blank', 'noopener,noreferrer');
       }
 
       function toggleBimFullscreen() {
