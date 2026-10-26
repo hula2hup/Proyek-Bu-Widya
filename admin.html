@@ -1,4 +1,4 @@
-<!doctype html>
+﻿<!doctype html>
 <html lang="id">
   <head>
     <meta charset="UTF-8" />
@@ -792,7 +792,7 @@
       }
       .pmd-chart-wrap {
         position: relative;
-        height: 280px;
+        height: 380px;
         width: 100%;
       }
       .pmd-decision-table {
@@ -6282,8 +6282,8 @@
               <button id="btnModeThree" class="mode-btn" onclick="switchViewerMode('three')" title="Tampilkan Three.js 3D">🧊 Three.js</button>
             </div>
                         <select id="bimModelSelect" onchange="changeBimModel(this.value)" class="mode-btn" style="background:#fff;color:#0f172a;cursor:pointer;padding:7px 11px;font-size:12px;font-weight:600;border:1px solid #cbd5e1;border-radius:8px;">
-              <option value="underpass">Jembatan Underpass Proyek Betung Jambi Seksi 4 STA 161+650</option>
-              <option value="overpass">Overpass Proyek Lingkar Pekanbaru STA 200+780</option>
+              <option value="underpass">Overpass Proyek Lingkar Pekanbaru STA 200+780</option>
+              <option value="overpass">Jembatan Underpass Proyek Betung Jambi Seksi 4 STA 161+650</option>
             </select>
             <span class="aps-status-chip on" id="apsStatusChip">Autodesk Viewer Aktif</span>
           </div>
@@ -9626,12 +9626,28 @@
                 }
               }
 
-              // --- D. RENDER KE GRAFIK CHART.JS ---
+              // --- D. RENDER KE GRAFIK CHART.JS DENGAN ANOTASI DOKUMEN PDF ---
+              const milestonesDb = [];
               res.curve_data.forEach((item) => {
                 labelsDb.push(`Mg ${item.periode_ke}`);
-                planDb.push(item.rencana_kumulatif);
-                actualDb.push(item.realisasi_kumulatif);
+                planDb.push(item.rencana_kumulatif !== null ? Number(item.rencana_kumulatif) : null);
+                actualDb.push(item.realisasi_kumulatif !== null ? Number(item.realisasi_kumulatif) : null);
+                milestonesDb.push(item.keterangan || null);
               });
+
+              function getAdminMilestoneColor(name) {
+                if (!name) return '#475569';
+                const n = String(name).trim();
+                if (n.startsWith('Cut Off')) return '#dc2626';
+                if (n === 'KONTRAK AWAL') return '#991b1b';
+                if (n === 'ADD I' || n === 'ADD V') return '#d97706';
+                if (n === 'ADD II') return '#0284c7';
+                if (n === 'ADD III') return '#0d9488';
+                if (n === 'ADD IV') return '#059669';
+                if (n === 'ADD VI') return '#ea580c';
+                if (n === 'ADD VII') return '#7c3aed';
+                return '#2563eb';
+              }
 
               const ctx = document
                 .getElementById("pmdSCurveChart")
@@ -9640,56 +9656,160 @@
               if (projectDashboardChart) projectDashboardChart.destroy();
 
               if (typeof Chart !== "undefined") {
+                const pointRadii = labelsDb.map((_, i) => milestonesDb[i] ? 6 : 0);
+                const pointHoverRadii = labelsDb.map((_, i) => milestonesDb[i] ? 8 : 4);
+                const pointBorderColors = labelsDb.map((_, i) => milestonesDb[i] ? getAdminMilestoneColor(milestonesDb[i]) : '#2563eb');
+                const pointBgColors = labelsDb.map((_, i) => milestonesDb[i] ? '#ffffff' : '#2563eb');
+
                 projectDashboardChart = new Chart(ctx, {
                   type: "line",
                   data: {
                     labels: labelsDb.length > 0 ? labelsDb : ["Mg 1"],
                     datasets: [
                       {
-                        label: "Rencana (Plan %)",
+                        label: "Rencana Kumulatif (Plan %)",
                         data: planDb.length > 0 ? planDb : [0],
                         borderColor: "#64748b",
-                        borderWidth: 3,
+                        borderWidth: 2.5,
                         borderDash: [5, 5],
-                        tension: 0.4,
+                        tension: 0.25,
                         pointBackgroundColor: "#64748b",
+                        pointRadius: (ctxMeta) => {
+                          const idx = ctxMeta.dataIndex;
+                          return milestonesDb[idx] && actualDb[idx] === null ? 6 : 0;
+                        },
                       },
                       {
                         label: "Realisasi Aktual (Actual %)",
                         data: actualDb.length > 0 ? actualDb : [0],
                         borderColor: "#2563eb",
-                        backgroundColor: "rgba(37,99,235,0.1)",
-                        borderWidth: 4,
-                        tension: 0.4,
+                        backgroundColor: "rgba(37,99,235,0.08)",
+                        borderWidth: 3.5,
+                        tension: 0.25,
                         fill: true,
-                        pointBackgroundColor: "#2563eb",
-                        pointRadius: 5,
-                        pointHoverRadius: 7,
+                        pointBackgroundColor: pointBgColors,
+                        pointBorderColor: pointBorderColors,
+                        pointBorderWidth: 3,
+                        pointRadius: pointRadii,
+                        pointHoverRadius: pointHoverRadii,
+                        spanGaps: false
                       },
                     ],
                   },
+                  plugins: [{
+                    id: 'adminSCurveMilestones',
+                    afterDatasetsDraw(chart) {
+                      const c = chart.ctx;
+                      c.save();
+                      const metaAct = chart.getDatasetMeta(1);
+                      const metaPln = chart.getDatasetMeta(0);
+                      let mIdx = 0;
+                      milestonesDb.forEach((note, index) => {
+                        if (!note) return;
+                        let pt = null;
+                        if (metaAct && metaAct.data[index] && actualDb[index] !== null) {
+                          pt = metaAct.data[index];
+                        } else if (metaPln && metaPln.data[index] && planDb[index] !== null) {
+                          pt = metaPln.data[index];
+                        }
+                        if (!pt) return;
+                        mIdx++;
+                        const x = pt.x;
+                        const y = pt.y;
+                        const col = getAdminMilestoneColor(note);
+                        const stagger = mIdx % 3;
+                        const tagY = y < 90 ? y + 36 + (stagger * 24) : y - 36 - (stagger * 24);
+
+                        // Stem line
+                        c.beginPath();
+                        c.strokeStyle = col;
+                        c.lineWidth = 1.5;
+                        c.setLineDash([2, 2]);
+                        c.moveTo(x, y);
+                        c.lineTo(x, tagY);
+                        c.stroke();
+                        c.setLineDash([]);
+
+                        // Pin
+                        c.beginPath();
+                        c.arc(x, y, 4, 0, 2 * Math.PI);
+                        c.fillStyle = col;
+                        c.fill();
+                        c.strokeStyle = '#ffffff';
+                        c.lineWidth = 1.5;
+                        c.stroke();
+
+                        // Pill
+                        c.font = 'bold 9.5px Inter, sans-serif';
+                        const tw = c.measureText(note).width;
+                        const pw = tw + 14;
+                        const ph = 19;
+                        const px = x - pw / 2;
+                        const py = tagY - ph / 2;
+
+                        c.save();
+                        c.shadowColor = 'rgba(0,0,0,0.2)';
+                        c.shadowBlur = 4;
+                        c.shadowOffsetY = 2;
+                        c.fillStyle = col;
+                        if (typeof c.roundRect === 'function') {
+                          c.beginPath();
+                          c.roundRect(px, py, pw, ph, 4);
+                          c.fill();
+                        } else {
+                          c.fillRect(px, py, pw, ph);
+                        }
+                        c.restore();
+
+                        c.fillStyle = '#ffffff';
+                        c.textAlign = 'center';
+                        c.textBaseline = 'middle';
+                        c.fillText(note, x, tagY);
+                      });
+                      c.restore();
+                    }
+                  }],
                   options: {
                     responsive: true,
                     maintainAspectRatio: false,
                     plugins: {
                       legend: {
-                        position: "bottom",
-                        labels: { font: { family: "Inter", weight: "bold" } },
+                        position: "top",
+                        align: "end",
+                        labels: { font: { family: "Inter", weight: "bold", size: 11 }, usePointStyle: true },
                       },
-                      tooltip: { mode: "index", intersect: false },
+                      tooltip: {
+                        mode: "index",
+                        intersect: false,
+                        callbacks: {
+                          title(items) {
+                            const idx = items[0]?.dataIndex;
+                            const note = milestonesDb[idx];
+                            return note ? `📍 MILESTONE (PDF): ${note} · ${labelsDb[idx]}` : labelsDb[idx];
+                          },
+                          afterBody(items) {
+                            const idx = items[0]?.dataIndex;
+                            const note = milestonesDb[idx];
+                            return note ? [`Keterangan PDF: ${note}`] : [];
+                          }
+                        }
+                      },
                     },
                     scales: {
                       y: {
                         beginAtZero: true,
-                        max: 100,
+                        max: 105,
                         title: {
                           display: true,
                           text: "Progress Fisik (%)",
-                          font: { weight: "bold" },
+                          font: { weight: "bold", size: 11 },
                         },
                         grid: { color: "#e2e8f0" },
                       },
-                      x: { grid: { display: false } },
+                      x: {
+                        grid: { display: false },
+                        ticks: { autoSkip: true, maxTicksLimit: 25, font: { size: 9.5 } }
+                      },
                     },
                     interaction: {
                       mode: "nearest",

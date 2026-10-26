@@ -5,7 +5,9 @@
 // BAB XII §§ 12.5.7, 12.8.2 (Prioritas P1-13)
 // ========================================================
 
-session_start();
+if (session_status() === PHP_SESSION_NONE) {
+    session_start();
+}
 header('Content-Type: application/json');
 require_once __DIR__ . '/db_user.php';
 require_once __DIR__ . '/auth_guard.php';
@@ -24,7 +26,7 @@ auth_require_project_access($pdo, $project_id, $currentUser);
 try {
     // 1. Ambil data kurva S target vs realisasi
     $stmtCurve = $pdo->prepare("
-        SELECT periode_ke, tanggal_target, rencana_kumulatif, realisasi_kumulatif 
+        SELECT periode_ke, tanggal_target, rencana_kumulatif, realisasi_kumulatif, keterangan 
         FROM project_scurve 
         WHERE project_id = ? 
         ORDER BY periode_ke ASC

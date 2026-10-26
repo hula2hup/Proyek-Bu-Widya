@@ -1,4 +1,4 @@
-<!DOCTYPE html>
+﻿<!DOCTYPE html>
 <html lang="id">
 <head>
   <meta charset="UTF-8" />
@@ -172,7 +172,7 @@
     .timeline-date { font-weight: 700; color: #0f172a; font-size: 14px; }
     .timeline-item strong { display: block; margin-bottom: 6px; color: #0f172a; font-size: 14px; }
     .timeline-item p { margin: 0; color: var(--muted); font-size: 13px; line-height: 1.5; }
-    .chart-container { position: relative; height: 280px; width: 100%; }
+    .chart-container { position: relative; height: 380px; width: 100%; }
     .dashboard-risk-curve { grid-template-columns: minmax(0, 1.15fr) minmax(360px, .85fr); margin-bottom: 20px; align-items: stretch; }
     .dashboard-risk-curve > .card { min-width: 0; }
     .scurve-meta-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin: 0 0 14px; }
@@ -188,6 +188,64 @@
     .scurve-summary-table { min-width: 280px; font-size: 11px; }
     .scurve-summary-table th, .scurve-summary-table td { padding: 7px 9px; }
     .scurve-summary-table th { position: sticky; top: 0; z-index: 1; }
+    .milestone-badge {
+      display: inline-block;
+      padding: 3px 10px;
+      font-size: 11px;
+      font-weight: 700;
+      color: #ffffff;
+      border-radius: 999px;
+      white-space: nowrap;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.15);
+      letter-spacing: 0.3px;
+    }
+    .table-highlight-milestone {
+      background-color: #f1f5f9 !important;
+      font-weight: 600;
+    }
+    .scurve-milestone-filter-wrap {
+      margin-top: 12px;
+      margin-bottom: 8px;
+      padding: 10px 14px;
+      background: #f8fafc;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+    }
+    .milestone-pill-btn {
+      padding: 4px 10px;
+      font-size: 11px;
+      font-weight: 600;
+      border-radius: 20px;
+      border: 1px solid #cbd5e1;
+      background: #ffffff;
+      color: #334155;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .milestone-pill-btn:hover, .milestone-pill-btn.active {
+      background: #1d4ed8;
+      color: #ffffff;
+      border-color: #1d4ed8;
+    }
+    .scurve-milestone-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 5px;
+      margin-top: 8px;
+    }
+    .milestone-nav-tag {
+      padding: 2px 8px;
+      font-size: 10px;
+      font-weight: 700;
+      color: #ffffff;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: transform 0.1s;
+    }
+    .milestone-nav-tag:hover {
+      transform: scale(1.05);
+    }
+
     .scurve-note-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 10px; margin-top: 12px; }
     .scurve-note { min-width: 0; padding: 10px 11px; border-radius: 10px; background: #f8fafc; border: 1px solid var(--line); }
     .scurve-note h4 { margin: 0 0 5px; color: #0f172a; font-size: 11px; }
@@ -1480,10 +1538,20 @@
           </div>
           <div class="chart-container"><canvas id="sCurveChart"></canvas></div>
           <p class="scurve-impact-note" id="sCurveImpactAnnotation">Dampak waktu CR yang disetujui bersifat indikatif; tidak sama dengan keterlambatan total proyek.</p>
+          <div class="scurve-milestone-filter-wrap">
+            <div style="display:flex; align-items:center; justify-content:space-between; flex-wrap:wrap; gap:8px;">
+              <span style="font-size:12px; font-weight:700; color:#1e293b;"><i class="fas fa-map-marker-alt" style="color:#dc2626; margin-right:4px;"></i> Titik Keterangan Milestone (Sesuai PDF Dokumen Resmi):</span>
+              <div style="display:flex; gap:6px;">
+                <button type="button" class="milestone-pill-btn active" id="btnFilterAllPeriods" onclick="filterSCurveView('all')">Semua Periode (119 Mg)</button>
+                <button type="button" class="milestone-pill-btn" id="btnFilterOnlyMilestones" onclick="filterSCurveView('milestones')">15 Titik Milestone PDF</button>
+              </div>
+            </div>
+            <div class="scurve-milestone-nav" id="sCurveMilestoneNav"></div>
+          </div>
           <div class="scurve-summary-wrap">
             <table class="scurve-summary-table">
-              <thead><tr><th>Periode</th><th>Tanggal Target</th><th>Rencana Kumulatif</th><th>Realisasi Kumulatif</th></tr></thead>
-              <tbody id="sCurveSummaryBody"><tr><td colspan="4">Memuat data Kurva S...</td></tr></tbody>
+              <thead><tr><th>Periode</th><th>Tanggal Target</th><th>Rencana Kumulatif</th><th>Realisasi Kumulatif</th><th>Keterangan (Milestone PDF)</th></tr></thead>
+              <tbody id="sCurveSummaryBody"><tr><td colspan="5">Memuat data Kurva S...</td></tr></tbody>
             </table>
           </div>
           <div class="scurve-note-grid">
@@ -1818,8 +1886,8 @@
               <button id="btnModeThree" class="mode-btn" onclick="switchViewerMode('three')" title="Tampilkan Three.js 3D">🧊 Three.js</button>
             </div>
                         <select id="bimModelSelect" onchange="changeBimModel(this.value)" class="mode-btn" style="background:#fff;color:#0f172a;cursor:pointer;padding:7px 11px;font-size:12px;font-weight:600;border:1px solid #cbd5e1;border-radius:8px;">
-              <option value="underpass">Jembatan Underpass Proyek Betung Jambi Seksi 4 STA 161+650</option>
-              <option value="overpass">Overpass Proyek Lingkar Pekanbaru STA 200+780</option>
+              <option value="underpass">Overpass Proyek Lingkar Pekanbaru STA 200+780</option>
+              <option value="overpass">Jembatan Underpass Proyek Betung Jambi Seksi 4 STA 161+650</option>
             </select>
             <span class="aps-status-chip on" id="apsStatusChip">Autodesk Viewer Aktif</span>
           </div>
@@ -4231,6 +4299,84 @@ function renderDashboardData(projectId) {
     // (misal: fetchInboxRequests(projectId); atau sejenisnya)
 }
 
+let scurveCachedResponse = null;
+let scurveCachedRows = [];
+let scurveFilterMode = 'all';
+
+function getMilestoneColor(name) {
+    if (!name) return '#475569';
+    const n = String(name).trim();
+    if (n.startsWith('Cut Off')) return '#dc2626'; // Red matching PDF
+    if (n === 'KONTRAK AWAL') return '#991b1b'; // Dark Red matching PDF
+    if (n === 'ADD I' || n === 'ADD V') return '#d97706'; // Amber/Gold matching PDF
+    if (n === 'ADD II') return '#0284c7'; // Blue matching PDF
+    if (n === 'ADD III') return '#0d9488'; // Teal matching PDF
+    if (n === 'ADD IV') return '#059669'; // Green matching PDF
+    if (n === 'ADD VI') return '#ea580c'; // Coral/Orange matching PDF
+    if (n === 'ADD VII') return '#7c3aed'; // Purple matching PDF
+    return '#2563eb';
+}
+
+function filterSCurveView(mode) {
+    scurveFilterMode = mode;
+    const btnAll = document.getElementById("btnFilterAllPeriods");
+    const btnMilestones = document.getElementById("btnFilterOnlyMilestones");
+    if (btnAll && btnMilestones) {
+        if (mode === 'milestones') {
+            btnAll.classList.remove('active');
+            btnMilestones.classList.add('active');
+        } else {
+            btnAll.classList.add('active');
+            btnMilestones.classList.remove('active');
+        }
+    }
+    renderSCurveTableRows();
+}
+
+function jumpToMilestone(periodeKe) {
+    const rowEl = document.getElementById(`scurve-row-p${periodeKe}`);
+    if (rowEl) {
+        rowEl.scrollIntoView({ behavior: 'smooth', block: 'center' });
+        rowEl.style.transition = 'background-color 0.4s';
+        const origBg = rowEl.style.backgroundColor;
+        rowEl.style.backgroundColor = '#fef08a';
+        setTimeout(() => { rowEl.style.backgroundColor = origBg; }, 1800);
+    }
+}
+
+function renderSCurveTableRows() {
+    const summaryBody = document.getElementById("sCurveSummaryBody");
+    if (!summaryBody) return;
+    
+    let displayRows = scurveCachedRows;
+    if (scurveFilterMode === 'milestones') {
+        displayRows = scurveCachedRows.filter(r => Boolean(r.keterangan));
+    }
+
+    if (!displayRows.length) {
+        summaryBody.innerHTML = `<tr><td colspan="5" style="text-align:center;color:#64748b;padding:14px;">Tidak ada data untuk filter ini.</td></tr>`;
+        return;
+    }
+
+    summaryBody.innerHTML = displayRows.map(row => {
+        const hasMilestone = Boolean(row.keterangan);
+        const color = getMilestoneColor(row.keterangan);
+        const badgeHtml = hasMilestone
+            ? `<span class="milestone-badge" style="background:${color};"><i class="fas fa-flag" style="margin-right:4px;"></i>${escapeHtml(row.keterangan)}</span>`
+            : `<span style="color:#94a3b8;">-</span>`;
+        const rowClass = hasMilestone ? 'table-highlight-milestone' : '';
+
+        return `
+            <tr id="scurve-row-p${escapeHtml(row.periode_ke)}" class="${rowClass}">
+              <td><strong>P${escapeHtml(row.periode_ke)}</strong></td>
+              <td>${escapeHtml(formatSCurveDate(row.tanggal_target) || "-")}</td>
+              <td><span style="font-weight:600;color:#334155;">${escapeHtml(formatSCurvePercent(row.rencana_kumulatif))}</span></td>
+              <td><span style="font-weight:600;color:#1d4ed8;">${escapeHtml(formatSCurvePercent(row.realisasi_kumulatif))}</span></td>
+              <td>${badgeHtml}</td>
+            </tr>`;
+    }).join("");
+}
+
 function fetchSCurveData(projectId) {
     const canvas = document.getElementById('sCurveChart');
     if (!canvas || !projectId) return;
@@ -4240,26 +4386,33 @@ function fetchSCurveData(projectId) {
         .then(res => {
             if (res.status !== 'success') {
                 console.error("Gagal memuat Kurva S:", res.message);
-                renderSCurveChart([], [], []);
+                renderSCurveChart([], [], [], {});
                 updateSCurveCards(null, null, 0);
                 renderSCurveDetails(null, [], res.message || "Data Kurva S tidak dapat dimuat.");
                 return;
             }
 
             const rows = Array.isArray(res.curve_data) ? res.curve_data : [];
+            scurveCachedResponse = res;
+            scurveCachedRows = rows;
             const delayDays = Number(res.total_delay_days || 0);
+
             renderSCurveDetails(res, rows);
+
             const labels = rows.map(row => {
                 const date = formatSCurveDate(row.tanggal_target, false);
                 return date ? [`P${row.periode_ke}`, date] : `P${row.periode_ke}`;
             });
             const plan = rows.map(row => row.rencana_kumulatif === null ? null : Number(row.rencana_kumulatif));
             const actual = rows.map(row => row.realisasi_kumulatif === null ? null : Number(row.realisasi_kumulatif));
+            const milestones = rows.map(row => row.keterangan || null);
 
             renderSCurveChart(labels, plan, actual, {
                 projectId,
                 indicativeTimeImpact: delayDays,
-                approvedCrCount: Number(res.approved_cr_count || 0)
+                approvedCrCount: Number(res.approved_cr_count || 0),
+                milestones: milestones,
+                rows: rows
             });
 
             const lastActualIndex = actual.map(v => v !== null && !Number.isNaN(v)).lastIndexOf(true);
@@ -4274,7 +4427,7 @@ function fetchSCurveData(projectId) {
         })
         .catch(error => {
             console.error("Error fetching Kurva S:", error);
-            renderSCurveChart([], [], []);
+            renderSCurveChart([], [], [], {});
             updateSCurveCards(null, null, 0);
             renderSCurveDetails(null, [], "Koneksi ke data Kurva S gagal. Silakan muat ulang halaman.");
         });
@@ -4307,20 +4460,33 @@ function renderSCurveDetails(response, rows, errorMessage = "") {
     const lastActualEl = document.getElementById("sCurveLastActual");
     const lastPeriodEl = document.getElementById("sCurveLastPeriod");
     const annotation = document.getElementById("sCurveImpactAnnotation");
-    const summaryBody = document.getElementById("sCurveSummaryBody");
-    if (!subtitle || !approvedImpact || !approvedCount || !sourceName || !sourceNote || !lastActualEl || !lastPeriodEl || !annotation || !summaryBody) return;
+    const milestoneNav = document.getElementById("sCurveMilestoneNav");
+    if (!subtitle || !approvedImpact || !approvedCount || !sourceName || !sourceNote || !lastActualEl || !lastPeriodEl || !annotation) return;
 
     const project = activeProjects.find(item => item.project_id === currentProjectId);
     const projectLabel = project ? `${project.project_id} — ${project.project_name}` : currentProjectId || "Proyek aktif";
     const isSourceSchedule = response?.project_id === "PRJ-001";
-    sourceName.textContent = isSourceSchedule ? "Master Schedule Add VII Rev01" : "Kurva S proyek";
+    sourceName.textContent = isSourceSchedule ? "Schedule Tol Palembang-Betung (Struktur)" : "Kurva S proyek";
     sourceNote.textContent = isSourceSchedule
-        ? "Addendum VII · 10 Maret 2026 · rencana mingguan Juni–Desember 2026"
+        ? "PT Hutama Karya & PT Cipta Strada · Kontrak Awal s.d. Addendum VII (Okt 2024 – Des 2026)"
         : "backend/api_get_scurve.php · baseline rencana vs realisasi";
     const firstDate = formatSCurveDate(rows[0]?.tanggal_target);
     const lastDate = formatSCurveDate(rows[rows.length - 1]?.tanggal_target);
     const dateRange = firstDate && lastDate ? `${firstDate} – ${lastDate}` : "tanggal target belum tersedia";
-    subtitle.textContent = `${projectLabel} · Periode target: ${dateRange} · Sumbu Y: progres kumulatif (%)`;
+    subtitle.textContent = `${projectLabel} · Periode: ${dateRange} · Total ${rows.length} Minggu · Sumbu Y: progres kumulatif (%)`;
+
+    // Populate Milestone Navigation Tags
+    if (milestoneNav) {
+        const milestoneItems = rows.filter(r => Boolean(r.keterangan));
+        if (milestoneItems.length > 0) {
+            milestoneNav.innerHTML = milestoneItems.map(m => {
+                const color = getMilestoneColor(m.keterangan);
+                return `<button type="button" class="milestone-nav-tag" style="background:${color};border:none;" onclick="jumpToMilestone(${m.periode_ke})" title="P${m.periode_ke}: ${escapeHtml(m.keterangan)} (Rencana ${m.rencana_kumulatif}%, Realisasi ${m.realisasi_kumulatif || '-'}%)">P${m.periode_ke}: ${escapeHtml(m.keterangan)}</button>`;
+            }).join("");
+        } else {
+            milestoneNav.innerHTML = `<span style="color:#94a3b8;font-size:11px;">Tidak ada milestone pada jadwal ini.</span>`;
+        }
+    }
 
     if (errorMessage) {
         approvedImpact.textContent = "-";
@@ -4328,7 +4494,8 @@ function renderSCurveDetails(response, rows, errorMessage = "") {
         lastActualEl.textContent = "-";
         lastPeriodEl.textContent = "Data realisasi tidak tersedia";
         annotation.textContent = errorMessage;
-        summaryBody.innerHTML = `<tr><td colspan="4">${escapeHtml(errorMessage)}</td></tr>`;
+        const summaryBody = document.getElementById("sCurveSummaryBody");
+        if (summaryBody) summaryBody.innerHTML = `<tr><td colspan="5">${escapeHtml(errorMessage)}</td></tr>`;
         return;
     }
 
@@ -4357,19 +4524,7 @@ function renderSCurveDetails(response, rows, errorMessage = "") {
         || "Nilai ini tidak menyatakan keterlambatan total proyek dan tidak menggantikan analisis Critical Path Method (CPM).";
     annotation.textContent = `${impactExplanation} ${cpmDisclaimer}`;
 
-    if (!rows.length) {
-        const message = response?.period_warning || "Baseline Kurva S belum tersedia untuk proyek ini.";
-        summaryBody.innerHTML = `<tr><td colspan="4">${escapeHtml(message)}</td></tr>`;
-        return;
-    }
-
-    summaryBody.innerHTML = rows.map(row => `
-        <tr>
-          <td>P${escapeHtml(row.periode_ke)}</td>
-          <td>${escapeHtml(formatSCurveDate(row.tanggal_target) || "-")}</td>
-          <td>${escapeHtml(formatSCurvePercent(row.rencana_kumulatif))}</td>
-          <td>${escapeHtml(formatSCurvePercent(row.realisasi_kumulatif))}</td>
-        </tr>`).join("");
+    renderSCurveTableRows();
 }
 
 function renderSCurveChart(labels, plan, actual, impactDetails = {}) {
@@ -4379,54 +4534,171 @@ function renderSCurveChart(labels, plan, actual, impactDetails = {}) {
 
     if (sCurveChart) sCurveChart.destroy();
 
+    const milestones = impactDetails.milestones || [];
+
+    // Distinct styling for milestone points
+    const pointRadii = labels.map((_, i) => milestones[i] ? 6 : 0);
+    const pointHoverRadii = labels.map((_, i) => milestones[i] ? 8 : 4);
+    const pointBorderWidths = labels.map((_, i) => milestones[i] ? 3 : 1);
+    const pointBorderColors = labels.map((_, i) => milestones[i] ? getMilestoneColor(milestones[i]) : '#1d4ed8');
+    const pointBgColors = labels.map((_, i) => milestones[i] ? '#ffffff' : '#1d4ed8');
+
     sCurveChart = new Chart(ctx, {
       type: 'line',
       data: {
         labels: labels.length ? labels : ['Belum ada data'],
         datasets: [
-          { label:'Rencana (Plan %)', data: plan.length ? plan : [0], borderColor:'#64748b', borderWidth:3, borderDash:[5,5], tension:0.4, pointBackgroundColor:'#64748b', pointRadius:4, pointHoverRadius:6 },
-          { label:'Realisasi Aktual (Actual %)', data: actual.length ? actual : [0], borderColor:'#1d4ed8', backgroundColor:'rgba(29,78,216,0.1)', borderWidth:4, tension:0.4, fill:true, pointBackgroundColor:'#1d4ed8', pointRadius:5, pointHoverRadius:7, spanGaps:false }
+          {
+            label: 'Rencana Kumulatif (Plan %)',
+            data: plan.length ? plan : [0],
+            borderColor: '#64748b',
+            borderWidth: 2.5,
+            borderDash: [5, 4],
+            tension: 0.25,
+            pointBackgroundColor: '#64748b',
+            pointRadius: (ctx) => {
+              const idx = ctx.dataIndex;
+              return milestones[idx] && actual[idx] === null ? 6 : 0;
+            },
+            pointHoverRadius: 6
+          },
+          {
+            label: 'Realisasi Kumulatif (Actual %)',
+            data: actual.length ? actual : [0],
+            borderColor: '#1d4ed8',
+            backgroundColor: 'rgba(29,78,216,0.08)',
+            borderWidth: 3.5,
+            tension: 0.25,
+            fill: true,
+            pointBackgroundColor: pointBgColors,
+            pointBorderColor: pointBorderColors,
+            pointBorderWidth: pointBorderWidths,
+            pointRadius: pointRadii,
+            pointHoverRadius: pointHoverRadii,
+            spanGaps: false
+          }
         ]
       },
       plugins: [{
-        id: 'sCurvePointLabels',
+        id: 'sCurveMilestoneCallouts',
         afterDatasetsDraw(chart) {
           const context = chart.ctx;
           context.save();
-          context.fillStyle = '#334155';
-          context.font = '600 8px Inter, "Segoe UI", Arial, sans-serif';
-          context.textAlign = 'center';
-          chart.data.datasets.forEach((dataset, datasetIndex) => {
-            const meta = chart.getDatasetMeta(datasetIndex);
-            if (meta.hidden) return;
-            meta.data.forEach((point, index) => {
-              const value = dataset.data[index];
-              if (value === null || value === undefined || !Number.isFinite(Number(value))) return;
-              const yOffset = datasetIndex === 0
-                ? (index % 2 === 0 ? -10 : -20)
-                : (index % 2 === 0 ? 12 : 22);
-              context.fillText(formatSCurvePercent(value), point.x, point.y + yOffset);
-            });
+
+          const metaActual = chart.getDatasetMeta(1);
+          const metaPlan = chart.getDatasetMeta(0);
+
+          let milestoneCounter = 0;
+          milestones.forEach((note, index) => {
+            if (!note) return;
+
+            // Pick point coordinate: if actual has point use actual, else plan
+            let pt = null;
+            if (metaActual && metaActual.data[index] && actual[index] !== null && Number.isFinite(actual[index])) {
+              pt = metaActual.data[index];
+            } else if (metaPlan && metaPlan.data[index] && plan[index] !== null && Number.isFinite(plan[index])) {
+              pt = metaPlan.data[index];
+            }
+            if (!pt) return;
+
+            milestoneCounter++;
+            const x = pt.x;
+            const y = pt.y;
+            const color = getMilestoneColor(note);
+
+            // Stagger callout height across 3 levels to prevent any label collision
+            const staggerStep = (milestoneCounter % 3);
+            const isNearTop = y < 90;
+            const tagY = isNearTop
+              ? y + 36 + (staggerStep * 24)
+              : y - 36 - (staggerStep * 24);
+
+            // 1. Draw dashed leader stem connecting point to badge
+            context.beginPath();
+            context.strokeStyle = color;
+            context.lineWidth = 1.5;
+            context.setLineDash([2, 2]);
+            context.moveTo(x, y);
+            context.lineTo(x, tagY);
+            context.stroke();
+            context.setLineDash([]);
+
+            // 2. Draw circular anchor pin at curve point
+            context.beginPath();
+            context.arc(x, y, 4, 0, 2 * Math.PI);
+            context.fillStyle = color;
+            context.fill();
+            context.strokeStyle = '#ffffff';
+            context.lineWidth = 1.5;
+            context.stroke();
+
+            // 3. Draw callout pill badge
+            context.font = 'bold 9.5px Inter, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif';
+            const textMetrics = context.measureText(note);
+            const pillW = textMetrics.width + 14;
+            const pillH = 19;
+            const pillX = x - (pillW / 2);
+            const pillY = tagY - (pillH / 2);
+
+            // Pill shadow
+            context.save();
+            context.shadowColor = 'rgba(0, 0, 0, 0.22)';
+            context.shadowBlur = 4;
+            context.shadowOffsetY = 2;
+            context.fillStyle = color;
+
+            if (typeof context.roundRect === 'function') {
+              context.beginPath();
+              context.roundRect(pillX, pillY, pillW, pillH, 4);
+              context.fill();
+            } else {
+              context.fillRect(pillX, pillY, pillW, pillH);
+            }
+            context.restore();
+
+            // Pill text
+            context.fillStyle = '#ffffff';
+            context.textAlign = 'center';
+            context.textBaseline = 'middle';
+            context.fillText(note, x, tagY);
           });
+
           context.restore();
         }
       }],
       options: {
-        responsive:true, maintainAspectRatio:false,
+        responsive: true,
+        maintainAspectRatio: false,
         plugins: {
-          legend:{ position:'bottom', labels:{ font:{ family:'Inter', weight:'bold' } } },
-          tooltip:{
-            mode:'index',
-            intersect:false,
-            callbacks:{
+          legend: {
+            position: 'top',
+            align: 'end',
+            labels: { font: { family: 'Inter', weight: 'bold', size: 11 }, usePointStyle: true }
+          },
+          tooltip: {
+            mode: 'index',
+            intersect: false,
+            backgroundColor: 'rgba(15, 23, 42, 0.94)',
+            titleFont: { weight: 'bold', size: 12 },
+            bodyFont: { size: 11 },
+            padding: 10,
+            cornerRadius: 8,
+            callbacks: {
               title(items) {
-                const label = labels[items[0]?.dataIndex];
-                return Array.isArray(label) ? label.join(' · ') : String(label || 'Detail periode');
+                const index = items[0]?.dataIndex;
+                const baseLabel = labels[index];
+                const dateText = Array.isArray(baseLabel) ? baseLabel.join(' · ') : String(baseLabel || '');
+                const note = milestones[index];
+                if (note) {
+                  return `📍 MILESTONE (PDF): ${note}
+${dateText}`;
+                }
+                return dateText;
               },
               label(context) {
                 const value = context.parsed.y;
                 return value === null || !Number.isFinite(value)
-                  ? `${context.dataset.label}: belum ada data`
+                  ? `${context.dataset.label}: -`
                   : `${context.dataset.label}: ${formatSCurvePercent(value)}`;
               },
               afterBody(items) {
@@ -4434,29 +4706,49 @@ function renderSCurveChart(labels, plan, actual, impactDetails = {}) {
                 if (index === undefined) return [];
                 const planned = plan[index];
                 const realized = actual[index];
-                if (planned === null || realized === null || !Number.isFinite(planned) || !Number.isFinite(realized)) return [];
-                const variance = realized - planned;
-                const sign = variance > 0 ? "+" : "";
-                return [`Selisih realisasi - rencana: ${sign}${formatSCurvePercent(variance)}`];
+                const note = milestones[index];
+                const lines = [];
+
+                if (planned !== null && realized !== null && Number.isFinite(planned) && Number.isFinite(realized)) {
+                  const variance = realized - planned;
+                  const sign = variance > 0 ? "+" : "";
+                  lines.push(`Deviasi (Realisasi - Rencana): ${sign}${formatSCurvePercent(variance)}`);
+                }
+                if (note) {
+                  lines.push(`Keterangan PDF: ${note}`);
+                }
+                return lines;
               },
               footer() {
                 const impact = Number(impactDetails.indicativeTimeImpact || 0);
                 const count = Number(impactDetails.approvedCrCount || 0);
                 const sign = impact > 0 ? "+" : "";
                 return [
-                  `Dampak CR APPROVED proyek: ${sign}${impact} hari (${count} CR)`,
-                  `Sumber: SUM(timeImpact), projectArea=${impactDetails.projectId || currentProjectId}, status=APPROVED`,
-                  "Dampak bersifat indikatif, bukan keterlambatan total proyek."
+                  `Dampak CR APPROVED: ${sign}${impact} hari (${count} CR)`,
+                  "Batas CPM: Nilai indikatif pada aktivitas, bukan keterlambatan proyek."
                 ];
               }
             }
           }
         },
         scales: {
-          y:{ beginAtZero:true, max:100, title:{ display:true, text:'Progres Kumulatif (%)', font:{ weight:'bold' } }, grid:{ color:'#e2e8f0' } },
-          x:{ grid:{ display:false } }
+          y: {
+            beginAtZero: true,
+            max: 105,
+            title: { display: true, text: 'Progres Kumulatif (%)', font: { weight: 'bold', size: 11 } },
+            grid: { color: '#e2e8f0' }
+          },
+          x: {
+            grid: { display: false },
+            ticks: {
+              maxRotation: 45,
+              autoSkip: true,
+              maxTicksLimit: 25,
+              font: { size: 9.5 }
+            }
+          }
         },
-        interaction:{ mode:'nearest', axis:'x', intersect:false }
+        interaction: { mode: 'nearest', axis: 'x', intersect: false }
       }
     });
 }
