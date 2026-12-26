@@ -208,26 +208,26 @@
       }
       #riskVariable,
       #riskCategory {
-        height: 58px !important;
-        min-height: 58px;
-        max-height: 58px;
+        height: auto;
+        min-height: 0;
+        max-height: none;
       }
       #riskDescription {
         width: 100%;
-        min-height: 58px;
-        border: 1px solid #dbe4ef;
-        border-radius: 16px;
-        padding: 16px 18px;
+        min-height: 96px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
+        padding: 9px 12px;
         background: #f8fafc;
         color: #475569;
-        line-height: 1.6;
+        line-height: 1.5;
         box-sizing: border-box;
       }
       textarea:not(#riskDescription) {
         width: 100%;
-        min-height: 120px;
-        border: 1px solid #dbe4ef;
-        border-radius: 16px;
+        min-height: 96px;
+        border: 1px solid #cbd5e1;
+        border-radius: 6px;
         padding: 16px 18px;
         font-size: 16px;
         font-family: inherit;
@@ -2614,7 +2614,6 @@
               <div class="cr-card">
                 <div class="cr-card-header">
                   <h3 class="cr-card-title">1. Identitas Change Request</h3>
-                  <p class="cr-card-subtitle">Field tersimpan pada tabel change_requests</p>
                 </div>
                 <div class="cr-fields-grid-3">
                   <div class="cr-field-group">
@@ -2622,7 +2621,7 @@
                     <input type="text" id="changeId" readonly placeholder="CR-xxx dari get_next_id.php" class="cr-input-readonly" />
                   </div>
                   <div class="cr-field-group">
-                    <label>Tanggal</label>
+                    <label>Tanggal <span style="color:#ef4444;">*</span></label>
                     <input type="date" id="changeDate" required />
                   </div>
                   <div class="cr-field-group">
@@ -2630,7 +2629,7 @@
                     <input type="text" id="submittedBy" readonly placeholder="submittedBy / session user" class="cr-input-readonly" />
                   </div>
                   <div class="cr-field-group">
-                    <label>Kategori Perubahan</label>
+                    <label>Kategori Perubahan <span style="color:#ef4444;">*</span></label>
                     <select id="changeCategory" required>
                       <option value="">Pilih Kategori</option>
                       <option value="Design">Design</option>
@@ -2643,7 +2642,7 @@
                     </select>
                   </div>
                   <div class="cr-field-group">
-                    <label>Priority</label>
+                    <label>Priority <span style="color:#ef4444;">*</span></label>
                     <select id="priority" required>
                       <option value="">Pilih Priority</option>
                       <option value="1">1 - Sangat Rendah</option>
@@ -2654,7 +2653,7 @@
                     </select>
                   </div>
                   <div class="cr-field-group">
-                    <label>Owner Request</label>
+                    <label>Owner Request <span style="color:#ef4444;">*</span></label>
                     <select id="ownerRequest" required>
                       <option value="">Pilih Opsi</option>
                       <option value="Ya">Ya (Potensi VO)</option>
@@ -2668,17 +2667,16 @@
               <div class="cr-card">
                 <div class="cr-card-header">
                   <h3 class="cr-card-title">2. WBS, Lokasi, dan BIM</h3>
-                  <p class="cr-card-subtitle">Mengikut CR ke pekerjaan, lokasi fisik, dan objek model</p>
                 </div>
                 <div class="cr-fields-grid-3">
                   <div class="cr-field-group">
-                    <label>WBS Level 4</label>
+                    <label>WBS Level 4 <span style="color:#ef4444;">*</span></label>
                     <select id="wbsLevel4" required>
                       <option value="">Pilih Paket Pekerjaan</option>
                     </select>
                   </div>
                   <div class="cr-field-group">
-                    <label>WBS Level 5</label>
+                    <label>WBS Level 5 <span style="color:#ef4444;">*</span></label>
                     <select id="wbsLevel5" required>
                       <option value="">Pilih Aktivitas</option>
                     </select>
@@ -2690,7 +2688,7 @@
                     </select>
                   </div>
                   <div class="cr-field-group">
-                    <label>Format Lokasi</label>
+                    <label>Format Lokasi <span style="color:#ef4444;">*</span></label>
                     <select id="locationFormat" required>
                       <option value="">Pilih Format Lokasi</option>
                       <option value="STA">STA</option>
@@ -2702,12 +2700,12 @@
                     </select>
                   </div>
                   <div class="cr-field-group">
-                    <label>Lokasi</label>
+                    <label>Lokasi <span style="color:#ef4444;">*</span></label>
                     <input type="text" id="location" placeholder="STA / Pier / Abutment" required />
                   </div>
                   <div class="cr-field-group">
-                    <label>BIM Object ID</label>
-                    <input type="text" id="bimObjectId" placeholder="bimObjectId, contoh BIM-010" required />
+                    <label>BIM Object ID <span style="color:#ef4444;">*</span></label>
+                    <input type="text" id="bimObjectId" placeholder="Contoh: PRJ-001-BIM-014" list="bimObjectIdList" autocomplete="off" onfocus="WYLCORE_BIM && WYLCORE_BIM.fillIdList && WYLCORE_BIM.fillIdList(document.getElementById('projectArea').value.trim())" required />
                   </div>
                 </div>
               </div>
@@ -2721,29 +2719,28 @@
               <div class="cr-card">
                 <div class="cr-card-header">
                   <h3 class="cr-card-title">3. Risiko</h3>
-                  <p class="cr-card-subtitle">Dipakai untuk badge risiko, risk matrix, dan AI recommendation</p>
                 </div>
                 <div class="cr-fields-grid-3">
                   <div class="cr-field-group">
-                    <label>Kategori Risiko</label>
+                    <label>Kategori Risiko <span style="color:#ef4444;">*</span></label>
                     <select id="riskCategory" required>
                       <option value="">Pilih Kategori Risiko</option>
                     </select>
                   </div>
                   <div class="cr-field-group">
-                    <label>Variabel Risiko</label>
+                    <label>Variabel Risiko <span style="color:#ef4444;">*</span></label>
                     <select id="riskVariable" required>
                       <option value="">Pilih Variabel (contoh R5.1)</option>
                     </select>
                   </div>
                   <div class="cr-field-group">
-                    <label>Skor Risiko</label>
+                    <label>Skor Risiko <span style="color:#ef4444;">*</span></label>
                     <input type="number" id="risk" min="1" max="10" placeholder="risk 1-10" required />
                   </div>
                 </div>
-                <div class="cr-field-group full-width" style="margin-top: 14px;">
+                <div class="cr-field-group full-width" style="margin-top: 14px; flex: 1; display: flex; flex-direction: column;">
                   <label>Deskripsi Risiko</label>
-                  <textarea id="riskDescription" rows="2" placeholder="riskDescription"></textarea>
+                  <textarea id="riskDescription" rows="3" style="flex:1;min-height:96px;" placeholder="Pilih kategori risiko terlebih dahulu."></textarea>
                 </div>
               </div>
 
@@ -2751,80 +2748,167 @@
               <div class="cr-card">
                 <div class="cr-card-header">
                   <h3 class="cr-card-title">4. Uraian Perubahan</h3>
-                  <p class="cr-card-subtitle">Menjelaskan kondisi lapangan dan alasan perubahan</p>
                 </div>
                 <div class="cr-field-group full-width">
-                  <label>Deskripsi Singkat</label>
-                  <input type="text" id="description" placeholder="description" required />
+                  <label>Deskripsi Singkat <span style="color:#ef4444;">*</span></label>
+                  <input type="text" id="description" placeholder="Ringkasan singkat perubahan (contoh: Pergantian merk baut angkur)" required />
                 </div>
-                <div class="cr-field-group full-width" style="margin-top: 14px;">
-                  <label>Detail Deskripsi</label>
-                  <textarea id="descriptionDetail" rows="3" placeholder="descriptionDetail" required></textarea>
+                <div class="cr-field-group full-width" style="margin-top: 14px; flex: 1; display: flex; flex-direction: column;">
+                  <label>Detail Deskripsi <span style="color:#ef4444;">*</span></label>
+                  <textarea id="descriptionDetail" rows="3" style="flex:1;min-height:96px;" placeholder="Jelaskan kronologi kejadian lapangan, kondisi teknis, dan alasan perubahan..." required></textarea>
                 </div>
               </div>
 
             </div>
 
-            <!-- Row 3: 5. Dampak Biaya, 6. Dampak Lingkup & K3, 7. Upload Evidence (3 Columns) -->
-            <div class="cr-row-3col">
-              
-            <!-- Card 5: Dampak Biaya dan Waktu -->
-            <div class="cr-card">
-              <div class="cr-card-header">
-                <h3 class="cr-card-title">5. Dampak Biaya dan Waktu</h3>
-                <p class="cr-card-subtitle">JSON: impactCost, impactTime</p>
-              </div>
-              <div class="cr-field-group full-width">
-                <label>Dampak Biaya</label>
-                <textarea id="impactCost" rows="5" placeholder="item, sifat, satuan, kuantitas, justifikasi"></textarea>
-              </div>
-              <div class="cr-field-group full-width" style="margin-top: 14px;">
-                <label>Dampak Waktu</label>
-                <textarea id="impactTime" rows="4" placeholder="aktivitas, durasi, kebutuhan, justifikasi"></textarea>
-              </div>
-            </div>
-
-            <!-- Card 6: Dampak Lingkup, Mutu, dan K3 -->
-            <div class="cr-card">
-              <div class="cr-card-header">
-                <h3 class="cr-card-title">6. Dampak Lingkup, Mutu, K3</h3>
-                <p class="cr-card-subtitle">JSON: impactScope, impactQuality, impactSafety</p>
-              </div>
-              <div class="cr-field-group full-width">
-                <label>Dampak Lingkup</label>
-                <input type="text" id="impactScope" placeholder="pekerjaan baru / penambahan / pengurangan" />
-              </div>
-              <div class="cr-field-group full-width" style="margin-top: 14px;">
-                <label>Dampak Mutu</label>
-                <input type="text" id="impactQuality" placeholder="spek awal, spek baru, justifikasi" />
-              </div>
-              <div class="cr-field-group full-width" style="margin-top: 14px;">
-                <label>Dampak K3</label>
-                <input type="text" id="impactSafety" placeholder="aktivitas bahaya, kebutuhan mitigasi" />
-              </div>
-              </div>
-
-              <!-- Card 7: Upload Evidence -->
+            <!-- Row 3: 5. Dampak Biaya & Waktu | 6. Dampak Lingkup, Mutu & K3 (2 Columns) -->
+            <div class="cr-row-2col">
+              <!-- Card 5: Dampak Biaya & Waktu -->
               <div class="cr-card">
                 <div class="cr-card-header">
-                  <h3 class="cr-card-title">7. Upload Evidence</h3>
-                  <p class="cr-card-subtitle">File disimpan via backend/save_data.php ke uploads/</p>
+                  <h3 class="cr-card-title">5. Dampak Biaya dan Waktu</h3>
                 </div>
-                <div class="cr-dropzone" onclick="document.getElementById('photo').click()" ondragover="event.preventDefault(); this.classList.add('is-dragover')" ondragleave="this.classList.remove('is-dragover')" ondrop="handleEvidenceDrop(event)">
-                  <div class="cr-dropzone-icon">📁</div>
-                  <div class="cr-dropzone-main">Drop / pilih file bukti</div>
-                  <div class="cr-dropzone-sub">photo[] -&gt; photoEvidence</div>
-                  <div class="cr-dropzone-hint">foto lapangan, PDF, dokumen pendukung</div>
-                  <input type="file" id="photo" name="photo[]" accept="image/*,.pdf" multiple style="display:none;" onchange="handleEvidenceFileSelect(this)" />
+                <div class="checkbox-group" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#0f2d52;">
+                    <input type="checkbox" id="chk-cost" onchange="toggleTable('cost')" />
+                    Cost (Biaya)
+                  </label>
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#0f2d52;">
+                    <input type="checkbox" id="chk-time" onchange="toggleTable('time')" />
+                    Time (Waktu)
+                  </label>
                 </div>
-                <div class="cr-evidence-actions">
-                  <button type="button" class="cr-pill-btn" onclick="previewSelectedEvidence()">Preview image</button>
-                  <button type="button" class="cr-pill-btn" onclick="openPdfEvidenceModal()">PDF card</button>
-                  <button type="button" class="cr-pill-btn" id="evidenceSizeIndicator" onclick="validateEvidenceFiles(true)">Validasi ukuran file</button>
+
+                <div id="table-cost" class="impact-table-container" style="display:none;border-left:4px solid #4e73df;padding-left:12px;margin-bottom:16px;overflow-x:auto;">
+                  <label><strong>Rincian Kebutuhan Material/Jasa (COST)</strong></label>
+                  <table class="dynamic-table" id="dyn-cost">
+                    <thead>
+                      <tr>
+                        <th>Item / Material</th>
+                        <th width="18%">Sifat</th>
+                        <th width="14%">Kuantitas</th>
+                        <th width="12%">Satuan</th>
+                        <th width="26%">Justifikasi</th>
+                        <th width="5%">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                  <button type="button" class="btn-add-row" onclick="addRow('cost')">+ Tambah Item</button>
                 </div>
-                <div id="gallery" class="cr-evidence-gallery"></div>
+
+                <div id="table-time" class="impact-table-container" style="display:none;border-left:4px solid #4e73df;padding-left:12px;margin-bottom:8px;overflow-x:auto;">
+                  <label><strong>Rincian Perubahan Waktu (TIME)</strong></label>
+                  <table class="dynamic-table" id="dyn-time">
+                    <thead>
+                      <tr>
+                        <th>Aktivitas Terdampak</th>
+                        <th width="20%">Sifat</th>
+                        <th width="14%">Waktu</th>
+                        <th width="12%">Satuan</th>
+                        <th width="26%">Justifikasi</th>
+                        <th width="5%">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                  <button type="button" class="btn-add-row" onclick="addRow('time')">+ Tambah Item</button>
+                </div>
               </div>
 
+              <!-- Card 6: Dampak Lingkup, Mutu & K3 -->
+              <div class="cr-card">
+                <div class="cr-card-header">
+                  <h3 class="cr-card-title">6. Dampak Lingkup, Mutu, dan K3</h3>
+                </div>
+                <div class="checkbox-group" style="display:flex;flex-wrap:wrap;gap:14px;margin-bottom:16px;">
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#0f2d52;">
+                    <input type="checkbox" id="chk-scope" onchange="toggleTable('scope')" />
+                    Scope (Lingkup)
+                  </label>
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#0f2d52;">
+                    <input type="checkbox" id="chk-quality" onchange="toggleTable('quality')" />
+                    Quality (Mutu)
+                  </label>
+                  <label style="display:flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;color:#0f2d52;">
+                    <input type="checkbox" id="chk-safety" onchange="toggleTable('safety')" />
+                    Safety (K3)
+                  </label>
+                </div>
+
+                <div id="table-scope" class="impact-table-container" style="display:none;border-left:4px solid #4e73df;padding-left:12px;margin-bottom:16px;overflow-x:auto;">
+                  <label><strong>Rincian Perubahan Lingkup (SCOPE)</strong></label>
+                  <table class="dynamic-table" id="dyn-scope">
+                    <thead>
+                      <tr>
+                        <th>Lingkup Pekerjaan</th>
+                        <th width="20%">Sifat</th>
+                        <th width="14%">Kuantitas</th>
+                        <th width="12%">Satuan</th>
+                        <th width="26%">Dokumen Acuan</th>
+                        <th width="5%">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                  <button type="button" class="btn-add-row" onclick="addRow('scope')">+ Tambah Item</button>
+                </div>
+
+                <div id="table-quality" class="impact-table-container" style="display:none;border-left:4px solid #4e73df;padding-left:12px;margin-bottom:16px;overflow-x:auto;">
+                  <label><strong>Rincian Perubahan Kualitas (QUALITY)</strong></label>
+                  <table class="dynamic-table" id="dyn-quality">
+                    <thead>
+                      <tr>
+                        <th>Item Terdampak</th>
+                        <th width="16%">Spek Awal</th>
+                        <th width="16%">Spek Baru</th>
+                        <th width="16%">Mutu</th>
+                        <th width="26%">Justifikasi</th>
+                        <th width="5%">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                  <button type="button" class="btn-add-row" onclick="addRow('quality')">+ Tambah Item</button>
+                </div>
+
+                <div id="table-safety" class="impact-table-container" style="display:none;border-left:4px solid #4e73df;padding-left:12px;margin-bottom:8px;overflow-x:auto;">
+                  <label><strong>Rincian Kebutuhan Keselamatan (SAFETY)</strong></label>
+                  <table class="dynamic-table" id="dyn-safety">
+                    <thead>
+                      <tr>
+                        <th>Aktivitas Berisiko</th>
+                        <th width="16%">Sifat</th>
+                        <th width="28%">Kebutuhan</th>
+                        <th width="12%">Kuantitas</th>
+                        <th width="12%">Satuan</th>
+                        <th width="5%">Aksi</th>
+                      </tr>
+                    </thead>
+                    <tbody></tbody>
+                  </table>
+                  <button type="button" class="btn-add-row" onclick="addRow('safety')">+ Tambah Item</button>
+                </div>
+              </div>
+            </div>
+
+            <!-- Row 4: 7. Upload Evidence -->
+            <div class="cr-card" style="width:100%;">
+              <div class="cr-card-header">
+                <h3 class="cr-card-title">7. Upload Evidence</h3>
+              </div>
+              <div class="cr-dropzone" onclick="document.getElementById('photo').click()" ondragover="event.preventDefault(); this.classList.add('is-dragover')" ondragleave="this.classList.remove('is-dragover')" ondrop="handleEvidenceDrop(event)">
+                <div class="cr-dropzone-icon">📁</div>
+                <div class="cr-dropzone-main">Drop / pilih file bukti</div>
+                <div class="cr-dropzone-hint">foto lapangan, PDF, dokumen pendukung</div>
+                <input type="file" id="photo" name="photo[]" accept="image/*,.pdf" multiple style="display:none;" onchange="handleEvidenceFileSelect(this)" />
+              </div>
+              <div class="cr-evidence-actions">
+                <button type="button" class="cr-pill-btn" onclick="previewSelectedEvidence()">Preview image</button>
+                <button type="button" class="cr-pill-btn" onclick="openPdfEvidenceModal()">PDF card</button>
+                <button type="button" class="cr-pill-btn" id="evidenceSizeIndicator" onclick="validateEvidenceFiles(true)">Validasi ukuran file</button>
+              </div>
+              <div id="gallery" class="cr-evidence-gallery"></div>
             </div>
 
             <!-- Form Action Buttons -->
@@ -2832,36 +2916,6 @@
               <button type="button" class="cr-btn cr-btn-draft" onclick="saveDraftCR()">Simpan Draft</button>
               <button type="button" class="cr-btn cr-btn-primary" id="btnSubmitCR" onclick="submitCR(event)">Submit Change Request</button>
               <button type="button" class="cr-btn cr-btn-reset" onclick="resetNewChangeFormAfterSubmit()">Reset Form</button>
-            </div>
-
-            <!-- Bottom 3 Reference Cards -->
-            <div class="cr-row-3col" style="margin-top: 24px;">
-              
-              <div class="cr-ref-card">
-                <div class="cr-ref-title">Responsif Mobile</div>
-                <div class="cr-ref-text">Pada layar kecil, section berubah menjadi satu kolom: Identitas → WBS/Lokasi → Risiko → Dampak → Evidence. Tombol submit tetap berada setelah upload evidence.</div>
-              </div>
-
-              <div class="cr-ref-card">
-                <div class="cr-ref-title">File dan Endpoint Project</div>
-                <div class="cr-ref-text">
-                  <div><b>UI form:</b> site-engineer.html</div>
-                  <div><b>Auto ID:</b> backend/get_next_id.php</div>
-                  <div><b>Submit/update:</b> backend/save_data.php, backend/update_data.php</div>
-                  <div><b>Riwayat/status:</b> backend/get_data.php</div>
-                </div>
-              </div>
-
-              <div class="cr-ref-card">
-                <div class="cr-ref-title">Informasi yang Dikandung</div>
-                <div class="cr-ref-text">
-                  <div><b>Tabel utama:</b> change_requests</div>
-                  <div><b>Field kunci:</b> changeId, projectArea, WBS, risk, status, bimObjectId.</div>
-                  <div><b>Bukti:</b> photoEvidence; <b>dampak:</b> impactCost, impactTime, impactScope, impactQuality, impactSafety.</div>
-                  <div><b>Status awal setelah submit:</b> PENDING untuk review Project Manager.</div>
-                </div>
-              </div>
-
             </div>
 
           </div>
@@ -6402,53 +6456,71 @@
       const pdfViewer = document.getElementById("pdfViewer");
       const previewBtn = document.getElementById("previewBtn");
 
-      document.getElementById("closeImage").addEventListener("click", () => {
-        pdfModal.style.display = "none";
-        pdfViewer.src = "";
-      });
-      document
-        .getElementById("closeImageModal")
-        .addEventListener("click", () => {
-          modal.style.display = "none";
+      const closeImageBtn = document.getElementById("closeImage");
+      if (closeImageBtn) {
+        closeImageBtn.addEventListener("click", () => {
+          if (pdfModal) pdfModal.style.display = "none";
+          if (pdfViewer) pdfViewer.src = "";
         });
+      }
+      const closeImageModalBtn = document.getElementById("closeImageModal");
+      if (closeImageModalBtn) {
+        closeImageModalBtn.addEventListener("click", () => {
+          if (modal) modal.style.display = "none";
+        });
+      }
 
-      previewBtn.addEventListener("click", () => {
-        modal.style.display = "block";
-      });
+      if (previewBtn && modal) {
+        previewBtn.addEventListener("click", () => {
+          modal.style.display = "block";
+        });
+      }
 
-      document.getElementById("zoomIn").addEventListener("click", () => {
-        scale += 0.25;
-        updateImage();
-      });
-      document.getElementById("zoomOut").addEventListener("click", () => {
-        scale = Math.max(0.25, scale - 0.25);
-        updateImage();
-      });
-      document.getElementById("resetZoom").addEventListener("click", () => {
-        scale = 1;
-        posX = 0;
-        posY = 0;
-        updateImage();
-      });
+      const zoomInBtn = document.getElementById("zoomIn");
+      if (zoomInBtn) {
+        zoomInBtn.addEventListener("click", () => {
+          scale += 0.25;
+          updateImage();
+        });
+      }
+      const zoomOutBtn = document.getElementById("zoomOut");
+      if (zoomOutBtn) {
+        zoomOutBtn.addEventListener("click", () => {
+          scale = Math.max(0.25, scale - 0.25);
+          updateImage();
+        });
+      }
+      const resetZoomBtn = document.getElementById("resetZoom");
+      if (resetZoomBtn) {
+        resetZoomBtn.addEventListener("click", () => {
+          scale = 1;
+          posX = 0;
+          posY = 0;
+          updateImage();
+        });
+      }
 
-      modalImg.addEventListener("mousedown", (e) => {
-        isDragging = true;
-        startX = e.clientX - posX;
-        startY = e.clientY - posY;
-        modalImg.style.cursor = "grabbing";
-      });
-      document.addEventListener("mousemove", (e) => {
-        if (!isDragging) return;
-        posX = e.clientX - startX;
-        posY = e.clientY - startY;
-        updateImage();
-      });
-      document.addEventListener("mouseup", () => {
-        isDragging = false;
-        modalImg.style.cursor = "grab";
-      });
+      if (modalImg) {
+        modalImg.addEventListener("mousedown", (e) => {
+          isDragging = true;
+          startX = e.clientX - posX;
+          startY = e.clientY - posY;
+          modalImg.style.cursor = "grabbing";
+        });
+        document.addEventListener("mousemove", (e) => {
+          if (!isDragging) return;
+          posX = e.clientX - startX;
+          posY = e.clientY - startY;
+          updateImage();
+        });
+        document.addEventListener("mouseup", () => {
+          isDragging = false;
+          modalImg.style.cursor = "grab";
+        });
+      }
 
       function updateImage() {
+        if (!modalImg) return;
         modalImg.style.transform = `translate(calc(-50% + ${posX}px), calc(-50% + ${posY}px)) scale(${scale})`;
       }
 
@@ -7051,9 +7123,38 @@
         formData.append("description", description);
         formData.append("descriptionDetail", descriptionDetail || "");
 
-        ["impactCost", "impactTime", "impactScope", "impactQuality", "impactSafety"].forEach(fieldId => {
-          const value = document.getElementById(fieldId)?.value?.trim() || "";
-          formData.append(fieldId, value ? JSON.stringify([{ description: value }]) : "[]");
+        const impactFieldMap = {
+          cost: "impactCost",
+          time: "impactTime",
+          scope: "impactScope",
+          quality: "impactQuality",
+          safety: "impactSafety",
+        };
+        const impactKeyMap = {
+          cost: ["item", "sifat", "kuantitas", "satuan", "justifikasi"],
+          time: ["aktivitas", "sifat", "waktu", "satuan", "justifikasi"],
+          scope: ["lingkup", "sifat", "kuantitas", "satuan", "dokumen"],
+          quality: ["item", "spekAwal", "spekBaru", "mutu", "justifikasi"],
+          safety: ["aktivitas", "sifat", "kebutuhan", "kuantitas", "satuan"],
+        };
+        Object.keys(impactFieldMap).forEach(type => {
+          const chk = document.getElementById(`chk-${type}`);
+          const rows = [];
+          if (chk && chk.checked) {
+            const keys = impactKeyMap[type];
+            document.querySelectorAll(`#dyn-${type} tbody tr`).forEach(tr => {
+              const fields = tr.querySelectorAll("input, select, textarea");
+              const obj = {};
+              let hasVal = false;
+              keys.forEach((k, idx) => {
+                const v = fields[idx] ? fields[idx].value.trim() : "";
+                obj[k] = v;
+                if (v !== "") hasVal = true;
+              });
+              if (hasVal) rows.push(obj);
+            });
+          }
+          formData.append(impactFieldMap[type], JSON.stringify(rows));
         });
 
         const fileInput = document.getElementById("photo");
@@ -7298,6 +7399,11 @@
         });
 
         document.getElementById(pageId).classList.add("active");
+
+        const topDashboardHeader = document.querySelector(".container > .header-dashboard");
+        if (topDashboardHeader) {
+          topDashboardHeader.style.display = pageId === "bimPage" ? "none" : "";
+        }
 
         if (el) {
           el.classList.add("active");
