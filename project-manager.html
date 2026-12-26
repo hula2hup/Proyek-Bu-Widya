@@ -7,6 +7,13 @@
   <link rel="icon" type="image/png" href="assets/wylcore.png">
   <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
   <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="assets/js/bim/bim-viewer-core.js"></script>
+  <script src="assets/js/bim/models/overpass-pekanbaru.js"></script>
+  <script src="assets/js/bim/models/underpass-betung.js"></script>
+  <script src="assets/js/bim/models/registry.js"></script>
+  <script src="assets/js/bim/bim-api-connector.js"></script>
+  <script src="assets/js/bim/bim-ui-panel.js"></script>
+  <link rel="stylesheet" href="assets/css/bim-viewer.css">
   <script>
     // 1. Sembunyikan seluruh dokumen HTML seketika sebelum dirender
     document.documentElement.style.display = 'none';
@@ -1882,39 +1889,48 @@
         <div><h2>BIM & WBS Viewer (Read-Only)</h2><p>Fitur PM untuk melihat visualisasi elemen yang terdampak sebelum memberikan persetujuan.</p></div>
         <div class="viewer-mode-bar">
             <div class="mode-switch">
-              <button id="btnModeAps" class="mode-btn active" onclick="switchViewerMode('aps')" title="Tampilkan Autodesk BIM">🏗️ Autodesk BIM</button>
-              <button id="btnModeThree" class="mode-btn" onclick="switchViewerMode('three')" title="Tampilkan Three.js 3D">🧊 Three.js</button>
+              <button id="btnModeThree" class="mode-btn active" onclick="switchViewerMode('three')" title="Tampilkan Three.js 3D Interaktif">🧊 Three.js</button>
+              <button id="btnModeAps" class="mode-btn" onclick="switchViewerMode('aps')" title="Tampilkan Autodesk 360 Viewer">🏗️ Autodesk BIM</button>
             </div>
-                        <select id="bimModelSelect" onchange="changeBimModel(this.value)" class="mode-btn" style="background:#fff;color:#0f172a;cursor:pointer;padding:7px 11px;font-size:12px;font-weight:600;border:1px solid #cbd5e1;border-radius:8px;">
-              <option value="underpass">Overpass Proyek Lingkar Pekanbaru STA 200+780</option>
-              <option value="overpass">Jembatan Underpass Proyek Betung Jambi Seksi 4 STA 161+650</option>
+            <select id="bimAutodeskSelect" onchange="changeAutodeskEmbed(this.value)" class="mode-btn" style="display:none;background:#fff;color:#0f172a;cursor:pointer;padding:7px 11px;font-size:12px;font-weight:600;border:1px solid #cbd5e1;border-radius:8px;">
+              <option value="overpass">Overpass Lingkar Pekanbaru (STA 200+780)</option>
+              <option value="underpass">Underpass Betung Jambi Seksi 4 (STA 161+650)</option>
             </select>
-            <span class="aps-status-chip on" id="apsStatusChip">Autodesk Viewer Aktif</span>
+            <button type="button" id="btnBimExternal" onclick="openAutodeskExternal()" class="mode-btn" style="display:none;background:#2563eb;color:#fff;border:1px solid #1d4ed8;" title="Buka model resmi di Autodesk Viewer tab baru">↗ Autodesk Viewer</button>
+            <span class="aps-status-chip on" id="apsStatusChip">Three.js 3D Aktif</span>
           </div>
         </div>
         <div class="card" style="padding:0;overflow:hidden;border-radius:20px;">
+        <div class="bim-bar" id="bimThreeBar">
+          <div class="bim-field">
+            <label for="bimModelSelect">Model</label>
+            <select id="bimModelSelect" disabled></select>
+          </div>
+          <div class="bim-field">
+            <label for="bimCrFilter">Tampilkan</label>
+            <select id="bimCrFilter" disabled></select>
+          </div>
+          <div class="bim-legend" id="bimLegend"></div>
+        </div>
+        <p class="bim-note" id="bimNote" role="status"></p>
         <div class="bim-viewer-wrap" id="bimViewerWrap" style="height: 600px; position: relative;">
-            <iframe id="bimAutodeskIframe" src="https://gmail7392773.autodesk360.com/shares/public/SH90d2dQT28d5b602811a54f430b0d01ee41?mode=embed" width="100%" height="100%" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" frameborder="0" style="width: 100%; height: 100%; border: 0; display: block; background: #000;"></iframe>
-            <canvas id="bimThreeCanvas" style="width: 100%; height: 100%; display: none;"></canvas>
-            <div class="bim-viewer-badge" id="bimViewerBadge">Model: <b id="bimTargetLabel">Overpass Lingkar Pekanbaru (STA 200+780)</b></div>
-            <div class="bim-viewer-toolbar">
-              <button onclick="bimResetCamera()" id="btnBimReset" title="Reset Tampilan Kamera">⟳ Reset</button>
-              <button onclick="bimToggleWireframe()" id="btnBimWireframe" title="Mode Wireframe Rangka">⬡ Wireframe</button>
-              <button onclick="bimHighlightAffected()" id="btnBimHighlight" title="Sorot Elemen Terdampak CR">⚑ Highlight Affected</button>
-              <button onclick="openAutodeskExternal()" id="btnBimExternal" style="background:#2563eb;color:#fff;border-color:#1d4ed8;" title="Buka model resmi di Autodesk Viewer tab baru">↗ Autodesk Viewer</button>
-              <button onclick="toggleBimFullscreen()" id="btnBimFullscreen" title="Layar Penuh">⛶ Fullscreen</button>
-              <button onclick="toggleBimInfoPanel()" id="btnBimTogglePanel" title="Sembunyikan / Tampilkan Panel">📋 Info</button>
+            <canvas id="bimThreeCanvas" style="width: 100%; height: 100%; display: block;"></canvas>
+            <iframe id="bimAutodeskIframe" src="" width="100%" height="100%" allowfullscreen="true" webkitallowfullscreen="true" mozallowfullscreen="true" frameborder="0" style="width: 100%; height: 100%; border: 0; display: none; background: #000;"></iframe>
+            <div class="bim-viewer-badge" id="bimViewerBadge">Objek: <b id="bimTargetLabel">klik elemen pada model</b></div>
+            <div class="bim-viewer-toolbar" id="bimThreeToolbar">
+              <button type="button" onclick="bimResetCamera()" id="btnBimReset" title="Reset Tampilan Kamera">Tampilan awal</button>
+              <button type="button" aria-pressed="false" onclick="bimToggleWireframe(this)" id="btnBimWireframe" title="Mode Wireframe Rangka">Rangka</button>
+              <button type="button" aria-pressed="false" onclick="bimHighlightAffected(this)" id="btnBimHighlight" title="Sorot Elemen Terdampak CR">Warna status</button>
+              <button type="button" onclick="toggleBimFullscreen()" id="btnBimFullscreen" title="Layar Penuh">⛶ Fullscreen</button>
             </div>
-            <div class="bim-obj-info-panel" id="bimObjInfoPanel">
-              <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;">
-                <div class="oi-title" style="margin:0;">Selected Object</div>
-                <button type="button" onclick="toggleBimInfoPanel()" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:12px;padding:0 4px;" title="Tutup panel">✕</button>
-              </div>
-              <div class="oi-row"><span class="oi-label">Object ID</span><span class="oi-val" id="bimOiId">BIM-OP-01</span></div>
-              <div class="oi-row"><span class="oi-label">WBS</span><span class="oi-val" id="bimOiWbs">7.2.6.1 Kolom Pier Beton</span></div>
-              <div class="oi-row"><span class="oi-label">Elemen</span><span class="oi-val" id="bimOiType">Pier P1 (Kolom Pier Beton Bertulang)</span></div>
-              <div class="oi-row"><span class="oi-label">Status</span><span class="oi-val" id="bimOiStatus">Normal</span></div>
-              <div class="oi-row"><span class="oi-label">CR Terkait</span><span class="oi-val" id="bimOiCr"><a href="https://autode.sk/4yBQZAy" target="_blank" rel="noopener" style="color:#60a5fa;text-decoration:underline;">autode.sk/4yBQZAy ↗</a></span></div>
+            <div class="bim-obj-info-panel is-empty" id="bimObjInfoPanel">
+              <div class="oi-title">Objek terpilih</div>
+              <div class="oi-row"><span class="oi-label">Object ID</span><span class="oi-val" id="bimOiId">—</span></div>
+              <div class="oi-row"><span class="oi-label">WBS</span><span class="oi-val" id="bimOiWbs">—</span></div>
+              <div class="oi-row"><span class="oi-label">Elemen</span><span class="oi-val" id="bimOiType">—</span></div>
+              <div class="oi-row"><span class="oi-label">Status</span><span class="oi-val" id="bimOiStatus">—</span></div>
+              <div class="oi-row"><span class="oi-label">CR Terkait</span><span class="oi-val" id="bimOiCr">—</span></div>
+              <div id="bimOiLinked"></div>
               <div id="bimOiDetailWrap" style="display:none;">
                 <div class="oi-detail-title">Detail Properti Revit</div>
                 <div id="bimOiDetail"></div>
@@ -1922,7 +1938,7 @@
             </div>
           </div>
         </div>
-      <p style="color:var(--muted);font-size:13px;margin:12px 2px 0;">Pada Three.js, drag untuk memutar model dan klik komponen untuk melihat nama serta WBS. Autodesk Viewer akan menampilkan model Revit langsung di area yang sama setelah model terhubung ke APS.</p>
+      <p style="color:var(--muted);font-size:13px;margin:12px 2px 0;">Mode <b>Three.js</b> menampilkan model 3D interaktif yang terhubung ke Change Request, WBS, dan Knowledge. Mode <b>Autodesk BIM</b> menampilkan embed resmi Autodesk 360 untuk Overpass &amp; Underpass.</p>
       <div class="card" style="margin-top:18px;">
         <div style="margin-bottom:16px;">
           <h3 style="margin:0 0 6px;">Navigasi WBS Bertingkat</h3>
@@ -6014,80 +6030,131 @@ function closeCrDetail() {
         }
       };
 
-      let currentViewerMode = 'aps';
-      let activeModelKey = 'underpass';
+      let bimPanel = null;
+      let currentViewerMode = 'three';
+      let activeModelKey = 'overpass';
+
+      function bimGoToCr(crId) {
+        if (typeof openReviewModal === 'function') openReviewModal(crId);
+        else if (typeof openCrDetail === 'function') openCrDetail(crId);
+      }
+
+      function bimViewerInit() {
+        if (bimPanel) { bimPanel.viewer.resize(); bimPanel.refresh(); return; }
+        if (typeof THREE === 'undefined' || !window.WYLCORE_BIM) return;
+        bimPanel = WYLCORE_BIM.initPage({
+          role: 'Project Manager',
+          canOpenCr: id => (crData || []).some(c => (c.changeId || c.id) === id),
+          openCr: bimGoToCr,
+          getProject: () => (typeof currentProjectId !== 'undefined' ? currentProjectId : ''),
+          setProject: id => {
+            const picker = document.getElementById('projectDropdown');
+            if (!picker || picker.value === id) return;
+            picker.value = id;
+            picker.dispatchEvent(new Event('change'));
+          },
+        });
+      }
+
+      function bimRefreshStatusColors() {
+        if (bimPanel) bimPanel.refresh();
+      }
+
+      function bimResetCamera() {
+        if (bimPanel) bimPanel.reset();
+      }
+
+      function bimToggleWireframe(button) {
+        if (bimPanel && button) button.setAttribute('aria-pressed', bimPanel.wireframe());
+      }
+
+      function bimHighlightAffected(button) {
+        if (bimPanel && button) button.setAttribute('aria-pressed', bimPanel.statusColors());
+      }
+
+      async function bimFocusObjectById(bimId) {
+        if (!bimId) return;
+        switchViewerMode('three');
+        if (!bimPanel) return;
+        if (!(await bimPanel.focus(bimId))) {
+          const lbl = document.getElementById('bimTargetLabel');
+          if (lbl) lbl.textContent = bimId + ' (belum ada di model 3D)';
+        }
+      }
+
+      function changeAutodeskEmbed(modelKey) {
+        activeModelKey = modelKey === 'underpass' ? 'underpass' : 'overpass';
+        const iframe = document.getElementById('bimAutodeskIframe');
+        const sel = document.getElementById('bimAutodeskSelect');
+        if (sel && sel.value !== activeModelKey) sel.value = activeModelKey;
+        if (iframe && currentViewerMode === 'aps') {
+          const embedSrc = bimModels[activeModelKey].embedUrl;
+          if (iframe.src !== embedSrc) iframe.src = embedSrc;
+        }
+      }
 
       function switchViewerMode(mode) {
-        currentViewerMode = mode;
+        currentViewerMode = mode === 'aps' ? 'aps' : 'three';
         const btnAps = document.getElementById('btnModeAps');
         const btnThree = document.getElementById('btnModeThree');
         const chip = document.getElementById('apsStatusChip');
-        const badge = document.getElementById('bimTargetLabel');
-        const selector = document.getElementById('bimModelSelect');
+        const canvas = document.getElementById('bimThreeCanvas');
         const iframe = document.getElementById('bimAutodeskIframe');
+        const threeBar = document.getElementById('bimThreeBar');
+        const bimNote = document.getElementById('bimNote');
+        const badge = document.getElementById('bimViewerBadge');
+        const toolbar = document.getElementById('bimThreeToolbar');
         const infoPanel = document.getElementById('bimObjInfoPanel');
-        const toolbar = document.querySelector('.bim-viewer-toolbar');
+        const autodeskSel = document.getElementById('bimAutodeskSelect');
+        const btnExt = document.getElementById('btnBimExternal');
+        const wrap = document.getElementById('bimViewerWrap');
 
-        if (mode === 'three' || mode === 'overpass') {
-          activeModelKey = 'overpass';
-          if (btnAps) btnAps.classList.remove('active');
-          if (btnThree) btnThree.classList.add('active');
-          if (selector && selector.value !== 'overpass') selector.value = 'overpass';
+        if (btnAps) btnAps.classList.toggle('active', currentViewerMode === 'aps');
+        if (btnThree) btnThree.classList.toggle('active', currentViewerMode === 'three');
+        if (wrap) wrap.classList.toggle('mode-aps', currentViewerMode === 'aps');
 
+        if (currentViewerMode === 'aps') {
+          if (canvas) canvas.style.display = 'none';
+          if (threeBar) threeBar.style.display = 'none';
+          if (bimNote) bimNote.style.display = 'none';
+          if (badge) badge.style.display = 'none';
+          if (toolbar) toolbar.style.display = 'none';
+          if (infoPanel) infoPanel.style.display = 'none';
+          if (autodeskSel) autodeskSel.style.display = 'inline-block';
+          if (btnExt) btnExt.style.display = 'inline-block';
           if (iframe) {
             iframe.style.display = 'block';
-            const embedSrc = bimModels.overpass.embedUrl;
-            if (iframe.src !== embedSrc && iframe.src.indexOf('SH90d2dQT28d5b60281112bb669730c22549') === -1) {
-              iframe.src = embedSrc;
-            }
+            changeAutodeskEmbed(activeModelKey);
           }
-
           if (chip) {
-            chip.textContent = 'Three.js Viewer Aktif';
+            chip.textContent = 'Autodesk 360 Aktif';
             chip.className = 'aps-status-chip on';
           }
-          if (badge) {
-            badge.style.display = 'none';
-          }
-          if (infoPanel) infoPanel.style.display = 'none';
-          if (toolbar) toolbar.style.display = 'none';
         } else {
-          activeModelKey = 'underpass';
-          if (btnAps) btnAps.classList.add('active');
-          if (btnThree) btnThree.classList.remove('active');
-          if (selector && selector.value !== 'underpass') selector.value = 'underpass';
-
-          if (iframe) {
-            iframe.style.display = 'block';
-            const embedSrc = bimModels.underpass.embedUrl;
-            if (iframe.src !== embedSrc && iframe.src.indexOf('SH90d2dQT28d5b602811a54f430b0d01ee41') === -1) {
-              iframe.src = embedSrc;
-            }
-          }
-
+          if (iframe) iframe.style.display = 'none';
+          if (autodeskSel) autodeskSel.style.display = 'none';
+          if (btnExt) btnExt.style.display = 'none';
+          if (canvas) canvas.style.display = 'block';
+          if (threeBar) threeBar.style.display = '';
+          if (bimNote) bimNote.style.display = '';
+          if (badge) badge.style.display = '';
+          if (toolbar) toolbar.style.display = '';
+          if (infoPanel) infoPanel.style.display = '';
           if (chip) {
-            chip.textContent = 'Autodesk BIM Aktif';
+            chip.textContent = 'Three.js 3D Aktif';
             chip.className = 'aps-status-chip on';
           }
-          if (badge) {
-            badge.style.display = 'none';
-          }
-          if (infoPanel) infoPanel.style.display = 'none';
-          if (toolbar) toolbar.style.display = 'none';
+          bimViewerInit();
         }
       }
 
       function changeBimModel(modelKey) {
-        if (modelKey === 'overpass') {
-          switchViewerMode('three');
-        } else {
-          switchViewerMode('aps');
-        }
+        changeAutodeskEmbed(modelKey);
       }
 
       function openAutodeskExternal() {
-        const model = bimModels[activeModelKey] || bimModels.underpass;
-        window.open(model.embedUrl, '_blank', 'noopener,noreferrer');
+        const model = bimModels[activeModelKey] || bimModels.overpass;
+        window.open(model.shortUrl || model.embedUrl, '_blank', 'noopener,noreferrer');
       }
 
       function toggleBimFullscreen() {
@@ -6115,7 +6182,7 @@ function closeCrDetail() {
     pmInitializeWbsMapping();
 
     renderSCurveChart([], [], []);
-    setTimeout(() => { if (typeof switchViewerMode === 'function') switchViewerMode('aps'); }, 150);
+    setTimeout(() => { if (typeof switchViewerMode === 'function') switchViewerMode('three'); }, 150);
   });
 
   // Jalankan otomatis saat dokumen HTML selesai dimuat

@@ -1,0 +1,53 @@
+/* BIM Viewer. Dimuat setelah <style> halaman. */
+#bimViewerWrap { height: 600px; background: #dceaf4; border-radius: 0; }
+#bimThreeCanvas { outline-offset: -2px; }
+.bim-bar { display: flex; flex-wrap: wrap; align-items: flex-end; gap: 12px 16px; padding: 14px 18px; border-bottom: 1px solid #e2e8f0; }
+.bim-bar label { display: block; margin: 0 0 4px; font-size: 12px; font-weight: 600; color: #475569; }
+.bim-bar select { min-height: 38px; width: auto; max-width: 100%; margin: 0; padding: 7px 10px; font: inherit; font-size: 13px; color: #0f172a; background: #fff; border: 1px solid #cbd5e1; border-radius: 6px; }
+.bim-bar .bim-field { min-width: 0; }
+.bim-legend { display: flex; flex-wrap: wrap; gap: 6px 16px; margin-left: auto; padding-bottom: 9px; font-size: 12px; color: #334155; }
+.bim-key i { display: inline-block; width: 10px; height: 10px; margin-right: 6px; background: currentColor; }
+.bim-key.bim-st-Clash i { background: #ef4444; }
+.bim-key.bim-st-Affected i { background: #f59e0b; }
+.bim-key.bim-st-Change i { background: #3b82f6; }
+.bim-note { margin: 0; padding: 8px 18px; font-size: 12px; color: #7c2d12; background: #fff7ed; border-bottom: 1px solid #fed7aa; }
+.bim-note:empty { display: none; }
+
+#bimViewerWrap .bim-viewer-badge { max-width: calc(100% - 28px); color: #475569; background: #fff; border-color: #cbd5e1; border-radius: 6px; font-size: 12px; }
+#bimViewerWrap .bim-viewer-badge b { color: #0f172a; }
+#bimViewerWrap .bim-viewer-toolbar button { color: #1e293b; background: #fff; border-color: #cbd5e1; border-radius: 6px; font-size: 12px; font-weight: 600; min-height: 34px; }
+#bimViewerWrap .bim-viewer-toolbar button:hover { background: #f1f5f9; }
+#bimViewerWrap .bim-viewer-toolbar button[aria-pressed=true] { background: #e2e8f0; }
+
+#bimObjInfoPanel { top: 14px; bottom: auto; width: 320px; max-height: calc(100% - 28px); padding: 16px; color: #1e293b; background: #fff; border: 1px solid #cbd5e1; border-radius: 8px; }
+#bimObjInfoPanel.is-empty { display: none; }
+#bimViewerWrap.mode-aps #bimObjInfoPanel { display: block; }
+#bimViewerWrap.mode-aps #bimOiLinked { display: none; }
+#bimObjInfoPanel .oi-title { font-size: 13px; color: #0f172a; text-transform: none; letter-spacing: 0; }
+#bimObjInfoPanel .oi-row { border-color: #e2e8f0; padding: 6px 0; }
+#bimObjInfoPanel .oi-label { color: #64748b; }
+#bimObjInfoPanel .oi-val { color: #0f172a; }
+#bimObjInfoPanel .oi-val.bim-st-Clash { color: #b91c1c; }
+#bimObjInfoPanel .oi-val.bim-st-Affected { color: #b45309; }
+#bimObjInfoPanel .oi-val.bim-st-Change { color: #1d4ed8; }
+#bimObjInfoPanel .oi-cr-btn { border-radius: 6px; }
+#bimObjInfoPanel .oi-cr-btn:disabled { color: #64748b; background: #e2e8f0; }
+#bimOiLinked { font-size: 12px; line-height: 1.45; }
+#bimOiLinked h4 { margin: 16px 0 6px; font-size: 13px; color: #0f172a; }
+#bimOiLinked h5 { margin: 8px 0 2px; font-size: 12px; color: #475569; }
+#bimOiLinked p { margin: 0; white-space: pre-line; overflow-wrap: anywhere; color: #1e293b; }
+#bimOiLinked small { display: block; margin-top: 2px; font-size: 11.5px; color: #64748b; }
+.bim-cr, .bim-kb { padding: 8px 0; border-top: 1px solid #e2e8f0; }
+.bim-cr-head { display: flex; align-items: baseline; gap: 8px; margin-bottom: 2px; }
+.bim-cr-state { color: #475569; }
+.bim-owner { margin-left: auto; color: #475569; }
+.bim-link { padding: 0; font: inherit; font-weight: 700; color: #1d4ed8; background: none; border: 0; text-decoration: underline; cursor: pointer; }
+.bim-kb summary { cursor: pointer; font-weight: 600; color: #1e293b; }
+.bim-bar select:focus-visible, .bim-link:focus-visible, .bim-kb summary:focus-visible, #bimViewerWrap button:focus-visible { outline: 2px solid #1d4ed8; outline-offset: 2px; }
+
+@media (max-width: 760px) {
+  #bimViewerWrap { height: min(560px, 80vh); }
+  .bim-bar .bim-field, .bim-bar select { width: 100%; }
+  .bim-legend { margin-left: 0; padding-bottom: 0; }
+  #bimObjInfoPanel { top: auto; bottom: 62px; width: auto; max-height: 45%; }
+}
