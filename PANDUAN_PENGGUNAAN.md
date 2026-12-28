@@ -40,7 +40,80 @@ flowchart LR
 
 ---
 
-## 2. Cara Membuka Web & Login
+## 2. Alur Mekanisme Kerja Web (Step-by-Step dengan Screenshot)
+
+Bagian ini menunjukkan **urutan nyata cara kerja WYLCORE dari awal sampai akhir** menggunakan tampilan asli web.
+
+```mermaid
+flowchart TD
+    T1["Tahap 1: Landing Page"] --> T2["Tahap 2: Login Sesuai Peran"]
+    T2 --> T3["Tahap 3: Admin Siapkan Proyek & User"]
+    T3 --> T4["Tahap 4: Site Engineer Cek Dashboard & Model 3D"]
+    T4 --> T5["Tahap 5: Site Engineer Isi & Submit CR"]
+    T5 --> T6["Tahap 6: PM Pantau KPI & Matriks Risiko"]
+    T6 --> T7["Tahap 7: PM Buka Antrean Pending Review"]
+    T7 --> T8["Tahap 8: PM Putuskan Approved / Rejected"]
+    T8 --> T9["Tahap 9: Admin Pantau Rekap Lintas Proyek"]
+    T9 --> T10["Tahap 10: Simpan Pelajaran di Knowledge Base"]
+```
+
+### Tahap 1 — Membuka Web (`Landing Page`)
+Pengguna membuka `http://proyek-bu-widya.test/` untuk melihat gambaran umum sistem, lalu klik tombol **Login** di pojok kanan atas.
+
+![Landing Page WYLCORE](assets/panduan/01-landing-page.png)
+
+### Tahap 2 — Masuk Sesuai Peran (`Login`)
+Pengguna memasukkan **Username** dan **Password**. Sistem otomatis mengenali peran akun (**Site Engineer**, **Project Manager**, atau **Admin**) lalu mengarahkan ke halaman kerja masing-masing.
+
+![Halaman Login WYLCORE](assets/panduan/02-login.png)
+
+### Tahap 3 — Menyiapkan Proyek & Penugasan Akun (`Admin`)
+Sebelum tim lapangan bekerja, **Admin** memastikan proyek aktif terdaftar dan memantau kondisi keseluruhan lewat **Admin Dashboard**, lalu mengatur akun & penempatan user di **User Management**.
+
+![Admin Dashboard](assets/panduan/11-admin-dashboard.png)
+
+![Admin User Management](assets/panduan/12-admin-user-management.png)
+
+### Tahap 4 — Mengecek Status & Objek 3D (`Site Engineer`)
+Saat **Site Engineer** masuk, terlihat ringkasan angka CR di **Dashboard**. Untuk mengetahui kode objek jembatan yang terdampak, buka menu **BIM & WBS Viewer** (bisa pilih mode **Three.js** lokal atau **Autodesk BIM**).
+
+![Dashboard Site Engineer](assets/panduan/03-se-dashboard.png)
+
+![BIM & WBS Viewer 3D Site Engineer](assets/panduan/04-se-bim-viewer.png)
+
+### Tahap 5 — Mengajukan Perubahan (`Site Engineer: New Change`)
+Dari menu **Change Request → New Change**, Site Engineer mengisi 7 bagian formulir (Identitas CR, WBS/Lokasi/BIM, Risiko, Uraian Perubahan, Dampak Biaya & Waktu, Dampak Lingkup/Mutu/K3, serta Upload Evidence) lalu klik **Submit Change Request**.
+
+![Form Input Change Request Site Engineer](assets/panduan/05-se-new-change.png)
+
+### Tahap 6 — Memantau Kinerja & Risiko (`Project Manager: Dashboard Monitoring`)
+Pengajuan baru otomatis terbaca oleh **Project Manager** pada kartu **Pending Approval**, kartu **High Risk Exposure**, **Kurva S**, dan **Matriks Risiko 5×5**.
+
+![Dashboard Monitoring Project Manager](assets/panduan/07-pm-dashboard.png)
+
+### Tahap 7 — Memilih Pengajuan yang Perlu Diputuskan (`Project Manager: Review & Approval`)
+Project Manager membuka menu **03. Review & Approval** untuk melihat **Antrean Pengajuan (Pending Review)** beserta tingkat risikonya (*Aman*, *Rendah*, *Tinggi*, *Kritis*), lalu klik tombol **Tinjau Detail**.
+
+![Antrean Review & Approval Project Manager](assets/panduan/09-pm-review-approval.png)
+
+### Tahap 8 — Menilai & Mengesahkan Keputusan (`Project Manager: Detail CR & Form Approval`)
+Di layar detail, Project Manager memeriksa **BIM Object ID**, **WBS Mapping Level 2–6**, **Impact Analysis (Biaya & Waktu)**, **Risk Assessment**, dan kotak **AI Recommendation Engine**. Setelah itu isi **Keputusan (`Approved` / `Rejected`)** dan **Approval Notes**, lalu klik **Sahkan Keputusan Perubahan**.
+
+![Detail Pengajuan dan Form Approval Decision PM](assets/panduan/09b-pm-approval-detail.png)
+
+### Tahap 9 — Rekap & Kontrol Seluruh Perubahan (`Admin: Site Engineer Change History`)
+Seluruh hasil pengajuan dan keputusan lintas proyek terekam di menu **Admin → Site Engineer**. Status setiap CR otomatis berubah menjadi **`PENDING`**, **`APPROVED`**, atau **`REJECTED`**.
+
+![Change History Lintas Proyek di Admin](assets/panduan/13-admin-site-engineer.png)
+
+### Tahap 10 — Menyimpan Pembelajaran Proyek (`Knowledge Base`)
+Pelajaran penting, standar kerja, dan referensi BIM disimpan di **Knowledge Base** agar bisa dipakai kembali pada proyek berikutnya maupun rekomendasi otomatis di sistem.
+
+![Knowledge Base Admin](assets/panduan/14-admin-knowledge-base.png)
+
+---
+
+## 3. Cara Membuka Web & Login
 
 ### Alamat Lokal (Laragon)
 Pastikan **Laragon** sudah dalam keadaan **Start All** (Apache & MySQL menyala), lalu buka salah satu alamat berikut di browser:
@@ -67,7 +140,7 @@ Langkah masuk ke akun Anda:
 
 ---
 
-## 3. Panduan Site Engineer (`/site-engineer`)
+## 4. Panduan Site Engineer (`/site-engineer`)
 
 Halaman ini dipakai tim lapangan untuk **mengecek objek 3D** dan **mengajukan/memantau Change Request (CR)**.
 
@@ -83,7 +156,9 @@ Halaman ini dipakai tim lapangan untuk **mengecek objek 3D** dan **mengajukan/me
 
 ---
 
-### 3.1 Dashboard
+### 4.1 Dashboard
+![Dashboard Site Engineer](assets/panduan/03-se-dashboard.png)
+
 Komponen yang ada di halaman ini:
 - **4 Kartu Ringkasan (KPI):**
   - **Total Change:** jumlah semua Change Request.
@@ -94,7 +169,9 @@ Komponen yang ada di halaman ini:
 
 ---
 
-### 3.2 BIM & WBS Viewer
+### 4.2 BIM & WBS Viewer
+![BIM & WBS Viewer](assets/panduan/04-se-bim-viewer.png)
+
 Tempat melihat model 3D proyek dan mencari kode elemen (**Object ID** / **WBS**) sebelum mengisi form CR.
 
 **Pilihan Mode Tampilan (di kanan atas):**
@@ -122,7 +199,9 @@ Tempat melihat model 3D proyek dan mencari kode elemen (**Object ID** / **WBS**)
 
 ---
 
-### 3.3 Mengajukan Perubahan Baru (`Change Request → New Change`)
+### 4.3 Mengajukan Perubahan Baru (`Change Request → New Change`)
+![Form Input Change Request](assets/panduan/05-se-new-change.png)
+
 Formulir *Form Input Change Request* dibagi menjadi **7 bagian berurutan**:
 
 1. **Identitas Change Request**
@@ -150,7 +229,7 @@ Formulir *Form Input Change Request* dibagi menjadi **7 bagian berurutan**:
 
 ---
 
-### 3.4 Memantau & Mengubah CR
+### 4.4 Memantau & Mengubah CR
 - **Open Change:** menampilkan semua CR yang masih berjalan atau menunggu persetujuan PM.
 - **Closed Change:** menampilkan CR yang sudah selesai diputuskan (*Approved* / *Rejected*).
 - **Change History:** arsip lengkap seluruh CR yang pernah diajukan beserta status dan riwayatnya.
@@ -158,7 +237,7 @@ Formulir *Form Input Change Request* dibagi menjadi **7 bagian berurutan**:
 
 ---
 
-## 4. Panduan Project Manager (`/project-manager`)
+## 5. Panduan Project Manager (`/project-manager`)
 
 Halaman ini dipakai PM untuk **memantau kesehatan proyek**, **menyetujui/menolak pengajuan CR**, dan **membuat laporan akhir**.
 
@@ -171,7 +250,9 @@ Halaman ini dipakai PM untuk **memantau kesehatan proyek**, **menyetujui/menolak
 
 ---
 
-### 4.1 Dashboard Monitoring (`01. Dashboard Monitoring`)
+### 5.1 Dashboard Monitoring (`01. Dashboard Monitoring`)
+![Dashboard Monitoring PM](assets/panduan/07-pm-dashboard.png)
+
 Semua indikator penting proyek berkumpul di sini:
 
 - **4 Kartu KPI Utama:**
@@ -197,14 +278,18 @@ Semua indikator penting proyek berkumpul di sini:
 
 ---
 
-### 4.2 BIM & WBS Viewer (`02. BIM & WBS Viewer`)
+### 5.2 BIM & WBS Viewer (`02. BIM & WBS Viewer`)
 Versi **Read-Only** untuk PM mengecek elemen yang terdampak sebelum menekan tombol setuju/tolak.
 - Memiliki mode **Three.js** dan **Autodesk BIM** yang sama seperti milik Site Engineer.
 - Dilengkapi **Navigasi WBS Bertingkat** dan **Detail Pemetaan WBS** untuk menelusuri struktur pekerjaan dari level atas ke sub-pekerjaan.
 
 ---
 
-### 4.3 Review & Approval (`03. Review & Approval`)
+### 5.3 Review & Approval (`03. Review & Approval`)
+![Antrean Review & Approval](assets/panduan/09-pm-review-approval.png)
+
+![Detail Pengajuan & Form Approval](assets/panduan/09b-pm-approval-detail.png)
+
 Pusat pengambilan keputusan PM. Langkah menggunakannya:
 
 1. Di panel **📥 Antrean Pengajuan (Pending Review)**, pilih salah satu Change Request yang menunggu tinjauan lalu klik **Tinjau Detail**.
@@ -224,14 +309,14 @@ Pusat pengambilan keputusan PM. Langkah menggunakannya:
 
 ---
 
-### 4.4 Laporan Akhir Proyek (`04. Laporan Akhir Proyek`)
+### 5.4 Laporan Akhir Proyek (`04. Laporan Akhir Proyek`)
 Dipakai untuk menyusun dan mencetak laporan akhir proyek:
 - **RACI & Pengesahan Laporan Dokumen:** tabel pembagian peran siapa yang bertanggung jawab/menyetujui laporan.
 - **Draft Laporan Akhir Proyek:** ringkasan data historis perubahan, keputusan, dan *lesson learned* proyek yang siap dicetak (*Print Laporan Akhir Proyek*).
 
 ---
 
-### 4.5 Knowledge Base (`05. Knowledge Base`)
+### 5.5 Knowledge Base (`05. Knowledge Base`)
 Perpustakaan catatan proyek agar masalah yang sama tidak terulang di proyek berikutnya:
 - **4 Kartu Ringkasan:** **Total Dokumen**, **Standardization**, **Lesson Learned**, dan **BIM Object**.
 - **Tab Filter Kategori:** klik *Semua*, *Standardization*, *Lesson Learned*, atau *BIM Object* untuk menyaring daftar.
@@ -239,7 +324,7 @@ Perpustakaan catatan proyek agar masalah yang sama tidak terulang di proyek beri
 
 ---
 
-## 5. Panduan Administrator (`/admin`)
+## 6. Panduan Administrator (`/admin`)
 
 Halaman dengan akses paling lengkap untuk mengelola **semua proyek, semua user, dan semua data master**.
 
@@ -254,7 +339,9 @@ Halaman dengan akses paling lengkap untuk mengelola **semua proyek, semua user, 
 
 ---
 
-### 5.1 Dashboard
+### 6.1 Dashboard
+![Admin Dashboard](assets/panduan/11-admin-dashboard.png)
+
 Pusat pantau seluruh portofolio proyek:
 - **4 Kartu Status Proyek:** **Total Projects**, **Completed**, **In Progress**, dan **Pending**.
 - **Project Data Registry:** tabel seluruh proyek.
@@ -272,12 +359,14 @@ Pusat pantau seluruh portofolio proyek:
 
 ---
 
-### 5.2 Project Management
+### 6.2 Project Management
 Halaman khusus untuk melihat daftar **Semua Project**, memilih proyek tertentu, dan berpindah cepat ke detail/pemantauan proyek tersebut.
 
 ---
 
-### 5.3 Site Engineer (`Site Engineer — Change History`)
+### 6.3 Site Engineer (`Site Engineer — Change History`)
+![Site Engineer Change History di Admin](assets/panduan/13-admin-site-engineer.png)
+
 Admin dapat melihat dan mengelola seluruh Change Request dari semua proyek:
 - **4 Kartu Ringkasan:** *Total Change*, *Open Change*, *High Risk*, dan *Closed Change*.
 - **Tab Filter Status:** *All*, *PENDING*, *APPROVED*, dan *REJECTED*.
@@ -289,12 +378,14 @@ Admin dapat melihat dan mengelola seluruh Change Request dari semua proyek:
 
 ---
 
-### 5.4 WBS Mapping
+### 6.4 WBS Mapping
 Berisi **BIM & WBS Viewer** (mode **Three.js** dan **Autodesk BIM**), **Navigasi WBS Bertingkat**, dan **Detail Pemetaan WBS** untuk mengecek hubungan antara elemen 3D dengan struktur pekerjaan.
 
 ---
 
-### 5.5 Knowledge Base
+### 6.5 Knowledge Base
+![Knowledge Base Admin](assets/panduan/14-admin-knowledge-base.png)
+
 Sama seperti di PM, tetapi Admin memiliki hak kelola penuh:
 - **4 Kartu Ringkasan:** *Total Dokumen*, *Standardization*, *Lesson Learned*, dan *BIM Object*.
 - **Tab Filter:** *All*, *Standardization*, *Lesson Learned*, *BIM Object*.
@@ -302,21 +393,23 @@ Sama seperti di PM, tetapi Admin memiliki hak kelola penuh:
 
 ---
 
-### 5.6 User Management
+### 6.6 User Management
+![User Management Admin](assets/panduan/12-admin-user-management.png)
+
 Tempat mengatur siapa saja yang boleh masuk ke web dan proyek mana yang mereka pegang:
 - **👥 User Registry:** daftar seluruh akun pengguna beserta perannya (Admin, Project Manager, Site Engineer) untuk menambah, mengubah, atau mengelola akun.
 - **🗂️ Project Assignments:** mengatur penugasan pengguna ke proyek tertentu agar setiap PM dan Site Engineer hanya bekerja pada proyek yang menjadi tanggung jawabnya.
 
 ---
 
-### 5.7 Reports
+### 6.7 Reports
 Sama seperti fitur laporan di Project Manager, berisi:
 - **RACI & Pengesahan Laporan Dokumen**
 - **Draft Laporan Akhir Proyek** (siap ditinjau dan dicetak).
 
 ---
 
-## 6. Contoh Skenario Pemakaian Nyata (Singkat)
+## 7. Contoh Skenario Pemakaian Nyata (Singkat)
 
 1. **Admin** memastikan proyek sudah terdaftar di *Project Data Registry* dan akun SE/PM sudah di-*assign* ke proyek di *User Management*.
 2. **Site Engineer** login → buka *BIM & WBS Viewer* → klik elemen yang bermasalah → klik **Ajukan CR untuk Elemen Ini**.
@@ -327,7 +420,7 @@ Sama seperti fitur laporan di Project Manager, berisi:
 
 ---
 
-## 7. Tips & Pemecahan Masalah Sederhana
+## 8. Tips & Pemecahan Masalah Sederhana
 
 | Kendala | Penyebab Umum | Cara Mengatasi |
 | :--- | :--- | :--- |
@@ -336,3 +429,51 @@ Sama seperti fitur laporan di Project Manager, berisi:
 | Data tidak muncul / login gagal | Database MySQL belum diimpor atau belum dimigrasi | Pastikan database `db_data_proyek` sudah aktif di MySQL dan file SQL di folder `backend/` (`data_proyek.sql`, `schema_strengthening.sql`, `sql_migration_bim_models.sql`) sudah dijalankan jika dibutuhkan. |
 | Model **Autodesk BIM** tidak tampil | Tidak ada koneksi internet atau iframe diblokir browser | Pastikan internet aktif, atau klik tombol **↗ Autodesk Viewer** untuk membuka model resmi di tab baru. Gunakan mode **Three.js** untuk pemakaian lokal/offline. |
 | File bukti gagal diunggah | Ukuran file terlalu besar atau format tidak didukung | Gunakan file gambar atau PDF, lalu klik **Validasi ukuran file** sebelum menekan **Submit Change Request**. |
+
+---
+
+## 9. Bahan-Bahan Pembuatan Web
+
+Berikut "bahan" utama yang dipakai untuk membangun web **WYLCORE**, dijelaskan dengan bahasa sederhana:
+
+| Bagian | Bahan / Teknologi | Fungsinya Secara Sederhana |
+| :--- | :--- | :--- |
+| **Tampilan Halaman (Frontend)** | **HTML, CSS, dan JavaScript** | Membentuk halaman web (`index`, `login`, `site-engineer`, `project-manager`, `admin`), mengatur warna/tata letak, dan membuat tombol, filter, tabel, serta formulir bisa diklik dan bereaksi langsung. |
+| **Grafik & Visual Data** | **Chart.js** | Menampilkan grafik batang, donat, tren bulanan, dan Kurva S pada dashboard Admin dan Project Manager. |
+| **Model 3D Interaktif Lokal** | **Three.js (r128)** | Menampilkan model 3D jembatan (Overpass & Underpass) langsung di browser agar elemen bisa diputar, diperbesar, disorot warnanya, dan diklik untuk mengambil `Object ID`. |
+| **Model 3D Resmi (BIM Cloud)** | **Autodesk 360 / APS** | Menampilkan embed resmi model BIM **Overpass Lingkar Pekanbaru** dan **Underpass Betung Jambi** dari Autodesk Viewer. |
+| **Pemilih Tanggal & Font** | **Flatpickr** & **Google Fonts (Poppins)** | Mempermudah input tanggal pada formulir Site Engineer serta mempercantik tampilan teks di halaman awal dan login. |
+| **Otak Belakang Layar (Backend)** | **PHP** | Menangani proses login, sesi pengguna, simpan/ubah/hapus data, approval PM, *AI Recommendation Engine*, pencatatan *Lesson Learned*, dan penghubung ke database. |
+| **Database (Penyimpanan Data)** | **MySQL / MariaDB** (`db_data_proyek`) | Menyimpan seluruh data proyek, akun user, penugasan proyek, Change Request, Kurva S, dan Knowledge Base secara permanen. |
+| **Server & Pengatur URL** | **Apache (`mod_rewrite` / `.htaccess`)** | Menjalankan web dan PHP, menyembunyikan ekstensi `.html` pada alamat URL, serta memblokir akses langsung ke file backend sensitif. |
+| **Alat Pengembangan Lokal** | **Laragon** | Paket software di komputer lokal yang langsung menyalakan Apache, PHP, dan MySQL sekaligus (`http://proyek-bu-widya.test/`). |
+| **Pengelolaan Kode & Aset** | **Git & GitHub**, file media di `assets/`, serta **Python** (opsional) | Mencatat riwayat perubahan kode tim, menyimpan gambar/video/aset 3D, dan menjalankan skrip bantu verifikasi di folder `backend/tests/`. |
+
+---
+
+## 10. Timeline Pengembangan (Awal – Sekarang)
+
+Ringkasan sederhana perjalanan pengembangan **WYLCORE** dari awal pembuatan sampai versi terbaru berdasarkan riwayat commit proyek:
+
+| Tanggal | Yang Sedang Dikembangkan |
+| :--- | :--- |
+| **8 Mei 2026** | Pembuatan awal sistem login, halaman Project Manager, halaman Admin, penambahan password, dan rancangan awal WBS. |
+| **11 Mei 2026** | Pembaruan halaman Site Engineer dan pemisahan formulir di workspace Site Engineer. |
+| **18–19 Mei 2026** | Mulai membangun fondasi database SQL dan memisahkan kode PHP backend dari file HTML. |
+| **21 Mei 2026** | Penyambungan lanjutan SQL & PHP serta perbaikan beberapa bug awal. |
+| **5–8 Juni 2026** | Pemasukan desain frontend baru, pembaruan halaman Project Manager, dan penambahan bagian analisis risiko. |
+| **9–12 Juni 2026** | Penggantian `home` menjadi `index`, pemolesan desain halaman login & form, penggabungan `admin.html`, serta penambahan fitur pengamanan (*safety features*). |
+| **14–15 Juni 2026** | Pengembangan backend Site Engineer, fitur ubah data (*modify*), penyesuaian tipe data, dan pembaruan menu PM di Admin. |
+| **18–20 Juni 2026** | Pembaruan halaman Admin, fitur gambar Knowledge Base, relasi CR & risiko, perbaikan pemetaan WBS, serta pengisian data SQL massal. |
+| **22–30 Juni 2026** | Pengerjaan intensif backend Admin dan PHP hingga progres backend mencapai sekitar 90%. |
+| **1–6 Juli 2026** | Penyempurnaan backend (93%–99%), pencadangan data (*backup*), sinkronisasi akhir, dan checkpoint revisi. |
+| **9 Juli 2026** | Pergantian/penyesuaian database dan pembaruan lanjutan backend. |
+| **16–18 Juli 2026** | Penambahan fitur **BIM Viewer** & integrasi WBS Change Management, penyesuaian tampilan HP (*mobile responsive*), dan pembaruan logo. |
+| **20–21 Juli 2026** | Perapihan struktur file (*decluttering*), pembuatan aset gambar, dan penambahan diagram dokumentasi sistem. |
+| **27–28 Juli 2026** | Revisi setelah evaluasi, penyesuaian gaya CSS, dan penggabungan hasil revisi ke branch utama. |
+| **22 Oktober 2026** | Pembaruan tampilan dashboard PM, kurasi Knowledge Management, implementasi blueprint form Change Request Site Engineer, dan verifikasi kontrak RQ1–RQ2. |
+| **24–25 Oktober 2026** | Integrasi dua model 3D (**Overpass** & **Underpass**) secara inline baik untuk mode **Three.js** interaktif maupun embed resmi **Autodesk 360 Viewer**. |
+| **26 Oktober 2026** | Implementasi data Kurva S **119 periode** dan **15 titik keterangan milestone** berdasarkan dokumen jadwal resmi. |
+| **26 Desember 2026** | Penggabungan aset Three.js modular dengan Autodesk 360 Viewer serta penyuntikan data model BIM, elemen, dan placeholder Kurva S `PRJ-002` ke file SQL. |
+| **27 Desember 2026** | Pemulihan tabel dampak di Site Engineer, perbaikan error modal (*null crash*), serta penyempurnaan Kurva S dan Matriks Risiko di Project Manager. |
+| **28 Desember 2026** | Pengujian terbaru, sinkronisasi panduan penggunaan lengkap beserta screenshot asli alur kerja web. |
