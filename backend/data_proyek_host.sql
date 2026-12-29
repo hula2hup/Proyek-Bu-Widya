@@ -14356,7 +14356,7 @@ WHERE s.`project_id` = 'PRJ-001'
 -- Decision-to-Knowledge Transfer Contracts T1 - T6
 -- ========================================================
 
-USE `db_data_proyek`;
+-- USE `db_data_proyek`; -- disabled for hosting compatibility
 
 -- 1. Table: decision_trace (T4: Decision Provenance & Atomic Audit Trail)
 CREATE TABLE IF NOT EXISTS `decision_trace` (
