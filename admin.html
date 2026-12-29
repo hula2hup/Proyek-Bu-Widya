@@ -7320,6 +7320,7 @@
               populateAdminRiskProjectSelect(globalProjectsData);
 
               const tbody = document.getElementById("projectTableBody");
+              if (!tbody) return;
               tbody.innerHTML = "";
 
               let grandTotalChanges = 0;
