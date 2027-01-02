@@ -477,3 +477,56 @@ Ringkasan sederhana perjalanan pengembangan **WYLCORE** dari awal pembuatan samp
 | **26 Desember 2026** | Penggabungan aset Three.js modular dengan Autodesk 360 Viewer serta penyuntikan data model BIM, elemen, dan placeholder Kurva S `PRJ-002` ke file SQL. |
 | **27 Desember 2026** | Pemulihan tabel dampak di Site Engineer, perbaikan error modal (*null crash*), serta penyempurnaan Kurva S dan Matriks Risiko di Project Manager. |
 | **28 Desember 2026** | Pengujian terbaru, sinkronisasi panduan penggunaan lengkap beserta screenshot asli alur kerja web. |
+
+---
+
+## 11. Fitur Perbaikan & Hasil Verifikasi (2 Januari 2027)
+
+Berikut ringkasan 7 perbaikan yang telah diterapkan langsung pada database, backend PHP, dan tampilan web WYLCORE beserta bukti screenshot dan hasil uji otomatis (`backend/tests/verify_revisi.php`: **14 PASS, 0 FAIL**):
+
+### 11.1 Pembaruan WBS Otomatis Berversi & Perlindungan Baseline (PM)
+- Saat CR disetujui (`APPROVED`) di `save_approval.php`, sistem otomatis membentuk **versi WBS baru** (`v1.0 → v1.1`, dst.) dalam transaksi yang sama.
+- **Versi lama terlindungi** dengan status `SUPERSEDED`, *snapshot hash* SHA-256, dan **trigger database** (`WBS_VERSION_LOCKED`) yang menolak `UPDATE`/`DELETE`.
+- **Cabang lain tetap utuh** (`CARRIED_FORWARD`) dan **duplikasi persetujuan dicegah** (`UNIQUE(source_change_id)` + *idempotent retry*).
+
+![Riwayat Versi WBS & Perlindungan Baseline](assets/panduan/rev-pm-wbs-ver.png)
+
+### 11.2 Pemisahan Keputusan CR, Penutupan CR, dan Validasi Pelajaran (PM)
+- Relasi data dipertegas dengan `FOREIGN KEY` dan view `v_cr_knowledge_lifecycle`.
+- Tiga tahap dipisahkan secara tegas:
+  1. **Keputusan CR (`APPROVED`)** → hanya membuat dokumen **`DRAFT`**.
+  2. **Penutupan CR (`CLOSED`)** → melalui verifikasi pelaksanaan lapangan terpisah (`cr_executions`).
+  3. **Penerbitan Pelajaran (`PUBLISHED`)** → wajib lolos checklist pemeriksaan kurator 4 butir.
+- Hanya dokumen **`PUBLISHED` / `VALIDATED`** yang dipakai kembali oleh rekomendasi proyek berikutnya.
+
+![Siklus Keputusan, Penutupan CR, dan Penerbitan KB](assets/panduan/rev-pm-kb-lifecycle.png)
+
+### 11.3 Waktu Pengambilan Keputusan vs Dampak Jadwal Proyek (CPM) & Manual vs Digital (PM)
+- **Durasi Keputusan** (*berkas lengkap → keputusan sah*, dalam jam/hari) dipisahkan dari **dampak aktivitas** dan **dampak akhir proyek** (dihitung dari *Critical Path Method*: ES, EF, LS, LF, dan *Total Float*).
+- Dilengkapi grafik perbandingan **Manual (336 jam)** vs **Digital WYLCORE (120,5 jam — hemat 64,1%)** pada kasus `CR-002`.
+
+![Waktu Keputusan vs Dampak Jadwal CPM dan Manual vs Digital](assets/panduan/rev-pm-cpm.png)
+
+### 11.4 Ilustrasi Jembatan Beton Pracetak untuk Paparan Lintas Bidang (PM)
+- Tersedia **dua ilustrasi** di menu **04. Laporan Akhir Proyek** (siap unduh untuk slide):
+  - **Diagram vektor berlabel (SVG):** [jembatan-pracetak-berlabel.svg](assets/jembatan-pracetak-berlabel.svg) — memuat kode WBS tiap komponen dan 6 urutan pelaksanaan utama.
+  - **Ilustrasi isometrik realistis (JPG):** [jembatan-pracetak-ai.jpg](assets/jembatan-pracetak-ai.jpg).
+
+![Ilustrasi Jembatan Beton Pracetak](assets/panduan/rev-pm-bridge-illus.png)
+
+### 11.5 Knowledge Hub 6 Dimensi Manajemen Pengetahuan (Site Engineer)
+- Menu baru **📚 Knowledge Hub** di sisi Site Engineer mengakomodasi seluruh dimensi KM: **Create/Capture** (*eksternalisasi*), **Store/Organize**, **Share** (*sosialisasi*), **Combine** (*kombinasi repository + KB*), **Apply/Reuse** (*internalisasi*), dan **Evaluate/Update**.
+
+![Knowledge Hub 6 Dimensi Site Engineer](assets/panduan/rev-se-km-hub.png)
+
+### 11.6 Penelusuran Cepat WBS & Risiko dengan Waktu & Relevansi (Admin → Site Engineer)
+- Panel **Penelusuran Cepat WBS & Risiko** menyediakan penyaringan konteks (kata kunci, prefix WBS, kode risiko, tingkat risiko, status CR), skor relevansi per hasil, waktu pencarian (`ms`), *precision* (`%`), serta pencatatan otomatis ke `search_logs`.
+- Uji pencarian `"aspal"`: **8,12 ms**, **1 hasil**, **relevansi 100%** (dibandingkan perkiraan ±18 menit manual).
+
+![Penelusuran Cepat WBS & Risiko Admin](assets/panduan/rev-admin-search.png)
+
+### 11.7 Subsistem Pencatatan Negosiasi & Berita Acara (Admin → Project Manager)
+- Usulan subsistem diimplementasikan melalui tabel **`cr_negotiations`** (pihak terlibat, alternatif, biaya, waktu, kesepakatan, dan versi putaran) dan **`cr_minutes`** (nomor BA, peserta, ringkasan, versi, status `DRAFT → SIGNED → SUPERSEDED`, dan *hash* SHA-256).
+- **Gerbang persetujuan:** CR berisiko tinggi (**risiko ≥ 8**) atau biaya besar (**≥ Rp 100.000.000**) **ditolak di-`APPROVED`** sampai memiliki Berita Acara berstatus **`SIGNED`**.
+
+![Subsistem Negosiasi dan Berita Acara Admin](assets/panduan/rev-admin-nego-ba.png)

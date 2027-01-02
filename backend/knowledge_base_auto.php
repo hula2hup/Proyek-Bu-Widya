@@ -188,27 +188,32 @@ function kb_create_lesson_from_change_request(PDO $pdo, string $changeId): array
 }
 
 /**
- * Curate and validate/publish a knowledge draft (T5-03).
- * Workflow: DRAFT -> UNDER_REVIEW -> VALIDATED or REJECTED.
+ * Curate and validate/publish a knowledge draft (T5-03 + Poin 2).
+ * Workflow terpisah:
+ *   Keputusan CR APPROVED -> DRAFT (otomatis)
+ *   Penutupan CR (execution COMPLETED + verified_by_pm = 1) -> UNDER_REVIEW
+ *   Pemeriksaan checklist kurator -> VALIDATED -> PUBLISHED
  */
 function kb_curate_candidate(
     PDO $pdo,
     string $docId,
     array $curatorUser,
     string $targetStatus,
-    ?string $curationNotes = null
+    ?string $curationNotes = null,
+    array $checklist = []
 ): array {
     $targetStatus = strtoupper(trim($targetStatus));
-    if (!in_array($targetStatus, ['UNDER_REVIEW', 'VALIDATED', 'REJECTED'], true)) {
+    if (!in_array($targetStatus, ['UNDER_REVIEW', 'VALIDATED', 'PUBLISHED', 'REJECTED'], true)) {
         return [
             'success' => false,
             'contract_status' => 'INVALID_STATE',
-            'message' => 'Target status kurasi tidak valid. Gunakan UNDER_REVIEW, VALIDATED, atau REJECTED.'
+            'message' => 'Target status kurasi tidak valid. Gunakan UNDER_REVIEW, VALIDATED, PUBLISHED, atau REJECTED.'
         ];
     }
 
     $stmt = $pdo->prepare("
-        SELECT kb.*, cr.description as cr_desc, cr.descriptionDetail as cr_detail, cr.changeDrivers
+        SELECT kb.*, cr.description as cr_desc, cr.descriptionDetail as cr_detail, cr.changeDrivers,
+               cr.closure_status, cr.status as cr_status
         FROM knowledge_base kb
         LEFT JOIN change_requests cr ON cr.changeId = kb.changeRequestLink
         WHERE kb.docId = ?
@@ -224,8 +229,26 @@ function kb_curate_candidate(
         ];
     }
 
-    // T5-04 Guard: Cannot promote to VALIDATED if evidence / root cause is incomplete
-    if ($targetStatus === 'VALIDATED') {
+    // Poin 2 Guard: Dokumen DRAFT tidak boleh diterbitkan/divalidasi sebelum CR DITUTUP (CLOSED)
+    if (in_array($targetStatus, ['VALIDATED', 'PUBLISHED'], true) && !empty($kb['changeRequestLink'])) {
+        $closureStatus = strtoupper(trim((string)($kb['closure_status'] ?? 'OPEN')));
+        if ($closureStatus !== 'CLOSED') {
+            return [
+                'success' => false,
+                'contract_status' => 'CR_NOT_CLOSED',
+                'message' => sprintf(
+                    'Ditolak [CR_NOT_CLOSED]: Dokumen %s masih berstatus %s dan CR %s belum ditutup (status penutupan: %s). Selesaikan & tutup CR terlebih dahulu sebelum menerbitkan pelajaran.',
+                    $docId,
+                    $kb['validationStatus'],
+                    $kb['changeRequestLink'],
+                    $closureStatus
+                )
+            ];
+        }
+    }
+
+    // T5-04 Guard: Cannot promote to VALIDATED / PUBLISHED if evidence / root cause is incomplete
+    if (in_array($targetStatus, ['VALIDATED', 'PUBLISHED'], true)) {
         $crProxy = [
             'description' => $kb['cr_desc'] ?: $kb['description'],
             'descriptionDetail' => $kb['cr_detail'],
@@ -235,12 +258,39 @@ function kb_curate_candidate(
             return [
                 'success' => false,
                 'contract_status' => 'INCOMPLETE_EVIDENCE',
-                'message' => 'Promosi ke VALIDATED ditolak: Rekaman knowledge tidak memiliki kelengkapan akar penyebab atau solusi terverifikasi [INCOMPLETE_EVIDENCE].'
+                'message' => 'Promosi ditolak: Rekaman knowledge tidak memiliki kelengkapan akar penyebab atau solusi terverifikasi [INCOMPLETE_EVIDENCE].'
             ];
         }
     }
 
+    // Poin 2 Guard: Checklist pemeriksaan wajib saat menerbitkan (PUBLISHED)
+    $checklistJson = null;
+    if ($targetStatus === 'PUBLISHED') {
+        $requiredChecks = ['cr_closed', 'evidence_checked', 'root_cause_clear', 'solution_verified'];
+        $existingChecklist = !empty($kb['review_checklist']) ? json_decode((string)$kb['review_checklist'], true) : [];
+        $merged = is_array($existingChecklist) ? $existingChecklist : [];
+        foreach ($checklist as $k => $v) {
+            $merged[$k] = (bool)$v;
+        }
+        $missing = [];
+        foreach ($requiredChecks as $rc) {
+            if (empty($merged[$rc])) $missing[] = $rc;
+        }
+        if (!empty($missing)) {
+            return [
+                'success' => false,
+                'contract_status' => 'CHECKLIST_INCOMPLETE',
+                'missing_checks' => $missing,
+                'message' => 'Checklist pemeriksaan sebelum terbit belum lengkap: ' . implode(', ', $missing) . '.'
+            ];
+        }
+        $checklistJson = json_encode($merged, JSON_UNESCAPED_UNICODE);
+    }
+
     $curatedAt = date('Y-m-d H:i:s');
+    $publishedAt = ($targetStatus === 'PUBLISHED') ? $curatedAt : ($kb['published_at'] ?? null);
+    $publishedBy = ($targetStatus === 'PUBLISHED') ? ($curatorUser['username'] ?? 'Curator') : ($kb['published_by'] ?? null);
+
     $updateStmt = $pdo->prepare("
         UPDATE knowledge_base
         SET validationStatus = :status,
@@ -248,7 +298,10 @@ function kb_curate_candidate(
             curator_name = :curator_name,
             curated_at = :curated_at,
             curation_notes = :notes,
-            evidence_verified = :verified
+            evidence_verified = :verified,
+            review_checklist = COALESCE(:checklist, review_checklist),
+            published_at = :published_at,
+            published_by = :published_by
         WHERE docId = :docId
     ");
     $updateStmt->execute([
@@ -256,8 +309,11 @@ function kb_curate_candidate(
         'curator_id' => $curatorUser['id'] ?? 0,
         'curator_name' => $curatorUser['username'] ?? 'Curator',
         'curated_at' => $curatedAt,
-        'notes' => $curationNotes ?: ($targetStatus === 'VALIDATED' ? 'Telah ditinjau dan divalidasi oleh kurator.' : 'Kurasi ditolak.'),
-        'verified' => $targetStatus === 'VALIDATED' ? 1 : 0,
+        'notes' => $curationNotes ?: ($targetStatus === 'PUBLISHED' ? 'Checklist pemeriksaan lengkap dan resmi diterbitkan.' : ($targetStatus === 'VALIDATED' ? 'Telah ditinjau dan divalidasi oleh kurator.' : 'Diperbarui oleh kurator.')),
+        'verified' => in_array($targetStatus, ['VALIDATED', 'PUBLISHED'], true) ? 1 : 0,
+        'checklist' => $checklistJson,
+        'published_at' => $publishedAt,
+        'published_by' => $publishedBy,
         'docId' => $docId
     ]);
 
@@ -265,26 +321,27 @@ function kb_curate_candidate(
         'success' => true,
         'docId' => $docId,
         'validationStatus' => $targetStatus,
-        'contract_status' => $targetStatus === 'VALIDATED' ? 'CURATED' : ($targetStatus === 'REJECTED' ? 'CURATION_REJECTED' : 'DRAFT'),
+        'contract_status' => in_array($targetStatus, ['VALIDATED', 'PUBLISHED'], true) ? 'CURATED' : ($targetStatus === 'REJECTED' ? 'CURATION_REJECTED' : 'DRAFT'),
         'curator' => $curatorUser['username'] ?? 'Curator',
         'curated_at' => $curatedAt,
-        'message' => "Status knowledge berhasil diubah menjadi {$targetStatus} [CURATED]."
+        'published_at' => $publishedAt,
+        'message' => "Status knowledge berhasil diubah menjadi {$targetStatus}."
     ];
 }
 
 /**
- * Retrieve reusable lessons strictly filtered for validated items (T5-02).
- * DRAFT and REJECTED items are strictly excluded from the reusable recommendation set.
+ * Retrieve reusable lessons strictly filtered for validated/published items (T5-02 + Poin 2).
+ * DRAFT, UNDER_REVIEW, and REJECTED items are strictly excluded from the reusable recommendation set.
  */
 function kb_get_reusable_lessons(PDO $pdo, ?string $wbsCode = null, ?string $riskCode = null): array {
     $sql = "
         SELECT kb.docId, kb.documentName, kb.knowledgeCategory, kb.validationStatus,
                kb.description, kb.applied_solution, kb.actual_impact,
-               kb.curator_name, kb.curated_at,
+               kb.curator_name, kb.curated_at, kb.published_at,
                kr.wbs_kode, kr.risk_kode
         FROM knowledge_base kb
         LEFT JOIN knowledge_repository kr ON kr.id = kb.repository_reference_id
-        WHERE kb.validationStatus = 'VALIDATED'
+        WHERE UPPER(kb.validationStatus) IN ('VALIDATED', 'PUBLISHED')
     ";
     $params = [];
 

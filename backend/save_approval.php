@@ -12,6 +12,8 @@ require_once __DIR__ . '/auth_guard.php';
 require_once __DIR__ . '/traceability.php';
 require_once __DIR__ . '/recommendation_engine.php';
 require_once __DIR__ . '/knowledge_base_auto.php';
+require_once __DIR__ . '/wbs_versioning.php';
+require_once __DIR__ . '/api_cr_negotiations.php';
 
 if ($_SERVER['REQUEST_METHOD'] !== 'POST') {
     http_response_code(405);
@@ -162,28 +164,71 @@ try {
         exit;
     }
 
-    // 5. Update CR dengan status keputusan
+    // 4b. Poin 7: Gerbang Berita Acara (BA) wajib SIGNED untuk CR risiko/biaya tinggi
+    $signedBaNumber = null;
+    if ($status === 'APPROVED') {
+        $baCheck = ba_check_requirement($pdo, $cr, $costImpact);
+        if (!$baCheck['allowed_to_approve']) {
+            $pdo->rollBack();
+            http_response_code(409);
+            echo json_encode([
+                "status" => "error",
+                "error_code" => "BA_REQUIRED",
+                "message" => "Persetujuan ditolak [BA_REQUIRED]: " . $baCheck['reason'],
+                "ba_gate" => $baCheck
+            ]);
+            exit;
+        }
+        if ($baCheck['signed_ba']) {
+            $signedBaNumber = $baCheck['signed_ba']['ba_number'];
+        }
+    }
+
+    // 5. Update CR dengan status keputusan (+ pisahkan waktu keputusan & penutupan CR)
+    $decisionAt = date('Y-m-d H:i:s');
+    $closureStatus = ($status === 'REJECTED') ? 'CLOSED' : (($status === 'APPROVED') ? 'IN_EXECUTION' : 'OPEN');
+    $closedAt = ($status === 'REJECTED') ? $decisionAt : null;
+    $closedBy = ($status === 'REJECTED') ? $currentUser['username'] : null;
+
     $updateSql = "
         UPDATE change_requests
         SET reviewId = :reviewId,
+            ba_number = COALESCE(:ba_number, ba_number),
             approvalDate = :approvalDate,
+            decision_at = :decision_at,
+            dossier_complete_at = COALESCE(dossier_complete_at, submitted_at, :decision_at2),
             approvalNotes = :approvalNotes,
             costImpact = :costImpact,
             timeImpact = :timeImpact,
             status = :status,
+            closure_status = :closure_status,
+            closed_at = COALESCE(:closed_at, closed_at),
+            closed_by = COALESCE(:closed_by, closed_by),
             lock_version = lock_version + 1
         WHERE changeId = :changeId
     ";
     $updateStmt = $pdo->prepare($updateSql);
     $updateStmt->execute([
         'reviewId' => $reviewId,
+        'ba_number' => $signedBaNumber,
         'approvalDate' => $approvalDate,
+        'decision_at' => $decisionAt,
+        'decision_at2' => $decisionAt,
         'approvalNotes' => $approvalNotes,
         'costImpact' => $costImpact,
         'timeImpact' => $timeImpact,
         'status' => $status,
+        'closure_status' => $closureStatus,
+        'closed_at' => $closedAt,
+        'closed_by' => $closedBy,
         'changeId' => $changeId
     ]);
+
+    // 5b. Poin 1: Otomatiskan pembaruan WBS berversi saat CR APPROVED (Cabang lain terlindungi & idempotent)
+    $wbsVersionResult = null;
+    if ($status === 'APPROVED') {
+        $wbsVersionResult = wbs_apply_approved_change($pdo, $changeId, $currentUser);
+    }
 
     // 6. Snapshot rekomendasi saat review untuk audit provenance
     $recResult = rec_match_candidates($pdo, $cr['wbsLevel5'] ?: $cr['wbsLevel4'], $cr['riskVariable']);
@@ -228,6 +273,8 @@ try {
         "contract_status" => "DECISION_COMMITTED",
         "message" => sprintf("Keputusan %s untuk CR %s berhasil dicatat secara resmi.", $status, $changeId),
         "trace" => $traceRecord,
+        "wbs_version" => $wbsVersionResult,
+        "ba_number" => $signedBaNumber,
         "knowledge" => $knowledgeResult
     ]);
 

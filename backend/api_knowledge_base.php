@@ -13,12 +13,18 @@ require_once __DIR__ . '/knowledge_base_auto.php';
 $action = $_GET['action'] ?? $_POST['action'] ?? 'list';
 
 try {
-    // 1. Curation / Review Workflow (T5-03, P0-04)
+    // 1. Curation / Review Workflow (T5-03, P0-04 + Poin 2)
     if ($action === 'curate') {
         $curatorUser = auth_require_role(['Project Manager', 'Admin']);
         $docId = trim($_POST['docId'] ?? '');
         $targetStatus = trim($_POST['targetStatus'] ?? 'VALIDATED');
         $notes = trim($_POST['curationNotes'] ?? '');
+        $checklistRaw = $_POST['checklist'] ?? '';
+        $checklist = [];
+        if (is_string($checklistRaw) && $checklistRaw !== '') {
+            $decoded = json_decode($checklistRaw, true);
+            if (is_array($decoded)) $checklist = $decoded;
+        }
 
         if ($docId === '') {
             http_response_code(400);
@@ -26,11 +32,77 @@ try {
             exit;
         }
 
-        $res = kb_curate_candidate($pdo, $docId, $curatorUser, $targetStatus, $notes);
+        $res = kb_curate_candidate($pdo, $docId, $curatorUser, $targetStatus, $notes, $checklist);
         if (!$res['success']) {
             http_response_code(422);
         }
         echo json_encode($res);
+        exit;
+    }
+
+    // 1b. Penutupan CR terpisah dari keputusan persetujuan (Poin 2)
+    if ($action === 'close_cr') {
+        $pmUser = auth_require_role(['Project Manager', 'Admin']);
+        $changeId = trim($_POST['changeId'] ?? '');
+        $actionsTaken = trim($_POST['actionsTaken'] ?? '');
+        $actualOutcome = trim($_POST['actualOutcome'] ?? '');
+        $execDate = trim($_POST['executionDate'] ?? date('Y-m-d'));
+
+        if ($changeId === '' || $actionsTaken === '') {
+            http_response_code(400);
+            echo json_encode(['status' => 'error', 'message' => 'Change ID dan ringkasan pelaksanaan wajib diisi.']);
+            exit;
+        }
+
+        $pdo->beginTransaction();
+        $st = $pdo->prepare("SELECT status, closure_status FROM change_requests WHERE changeId = ? FOR UPDATE");
+        $st->execute([$changeId]);
+        $cr = $st->fetch(PDO::FETCH_ASSOC);
+        if (!$cr) {
+            $pdo->rollBack();
+            http_response_code(404);
+            echo json_encode(['status' => 'error', 'message' => "CR {$changeId} tidak ditemukan."]);
+            exit;
+        }
+        if (strtoupper((string)$cr['status']) !== 'APPROVED') {
+            $pdo->rollBack();
+            http_response_code(409);
+            echo json_encode(['status' => 'error', 'message' => 'Hanya CR berstatus APPROVED yang dapat ditutup melalui verifikasi pelaksanaan.']);
+            exit;
+        }
+
+        $now = date('Y-m-d H:i:s');
+        $ex = $pdo->prepare("
+            INSERT INTO cr_executions (changeId, execution_status, pic_user_id, pic_name, execution_date, actions_taken, actual_outcome, verified_by_pm, verified_at)
+            VALUES (?, 'COMPLETED', ?, ?, ?, ?, ?, 1, ?)
+            ON DUPLICATE KEY UPDATE
+              execution_status = 'COMPLETED',
+              execution_date = VALUES(execution_date),
+              actions_taken = VALUES(actions_taken),
+              actual_outcome = VALUES(actual_outcome),
+              verified_by_pm = 1,
+              verified_at = VALUES(verified_at)
+        ");
+        $ex->execute([$changeId, $pmUser['id'], $pmUser['full_name'], $execDate, $actionsTaken, $actualOutcome ?: 'Terverifikasi selesai oleh PM.', $now]);
+
+        $upd = $pdo->prepare("UPDATE change_requests SET closure_status = 'CLOSED', closed_at = ?, closed_by = ? WHERE changeId = ?");
+        $upd->execute([$now, $pmUser['username'], $changeId]);
+        $pdo->commit();
+
+        echo json_encode([
+            'status' => 'success',
+            'changeId' => $changeId,
+            'closure_status' => 'CLOSED',
+            'closed_at' => $now,
+            'message' => "CR {$changeId} resmi DITUTUP. Dokumen draft pelajaran terkait kini dapat diperiksa dan diterbitkan."
+        ]);
+        exit;
+    }
+
+    // 1c. Ringkasan siklus hidup CR -> Penutupan -> KB (Poin 2)
+    if ($action === 'lifecycle') {
+        $rows = $pdo->query("SELECT * FROM v_cr_knowledge_lifecycle ORDER BY changeId DESC")->fetchAll(PDO::FETCH_ASSOC);
+        echo json_encode(['status' => 'success', 'items' => $rows]);
         exit;
     }
 
